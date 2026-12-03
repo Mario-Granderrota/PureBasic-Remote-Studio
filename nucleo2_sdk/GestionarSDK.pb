@@ -26,7 +26,7 @@ Procedure.i CopiarSDK(origen.s,destino.s)
       ok=CopiarSDK(origen+"/"+n,destino+"/"+n)
     ElseIf TipoEstado(@s)>=0
       ok=CopyFile(origen+"/"+n,destino+"/"+n)
-      If ok: ok=Bool(FileFingerprint(origen+"/"+n,#PB_Cipher_SHA2,256)=FileFingerprint(destino+"/"+n,#PB_Cipher_SHA2,256)): EndIf
+      If ok: ok=Bool(Len(FileFingerprint(origen+"/"+n,#PB_Cipher_SHA2,256))=64 And FileFingerprint(origen+"/"+n,#PB_Cipher_SHA2,256)=FileFingerprint(destino+"/"+n,#PB_Cipher_SHA2,256)): EndIf
       modo=420: If s\modo & 73: modo=493: EndIf
       If ok: ok=Bool(PropietarioSDK(destino+"/"+n,PosUsuario(),PosGrupo())=0 And PosPermisos(destino+"/"+n,modo)=0): EndIf
     Else: ok=0
@@ -53,13 +53,13 @@ Procedure.i PrepararEnlaceSDK(destino.s)
   CloseFile(f): ProcedureReturn 1
 EndProcedure
 Procedure.i InstalarSDK(origen.s,version.s,aplicar.i)
-  Protected destino.s="/opt/pbremote/sdk/"+version,etapa.s,datos.s,paquetes.s,simulacion.s,texto.s,*patron,j.i,r.i,publicado.i,activado.i,ok.i=0,motivo.s
+  Protected destino.s="/opt/pbremote/sdk/"+version,etapa.s,datos.s,paquetes.s,simulacion.s,texto.s,*patron,j.i,r.i,publicado.i,activado.i,enlacePublicado.i,perfilPublicado.i,servicioIntentado.i,activoAnterior.i,habilitadoAnterior.i,reversion.i=1,ok.i=0,motivo.s,habilitadoPrevio.s
   origen=Ejecutar("/usr/bin/readlink","-f "+Comillas(origen))
   If codigoComando Or origen="" Or Left("/opt/pbremote/sdk/",Len(origen)+1)=origen+"/": errorSDK="Origen de SDK no valido o contiene el destino": ProcedureReturn 0: EndIf
   If Not VersionSDK(version) Or Left(origen,1)<>"/" Or tipo(origen)<>-1 Or FileSize(origen+"/compilers/pbcompilerc")<1 Or FileSize(origen+"/compilers/pbcompiler")<1
     errorSDK="Se requiere carpeta oficial extraida, Linux x64, y version explicita": ProcedureReturn 0
   EndIf
-  If LimpiarSalida(LeerTexto("/etc/pbremote/revision"))<>"0.10.0-piloto": errorSDK="Se requiere la instalacion base consolidada 0.10.0": ProcedureReturn 0: EndIf
+  If LimpiarSalida(LeerTexto("/etc/pbremote/revision"))<>#RevisionServidor: errorSDK="Se requiere la instalacion base consolidada compatible": ProcedureReturn 0: EndIf
   If tipo("/opt/purebasic")<>-2: errorSDK="Existe un SDK activo; esta primera version no lo sustituye": ProcedureReturn 0: EndIf
   If tipo("/etc/pbremote/sdk.json")<>-2: errorSDK="Perfil SDK existente; se conserva": ProcedureReturn 0: EndIf
   If tipo(destino)<>-2 Or tipo("/opt/pbremote/enlace-gui")<>-2: errorSDK="Destino de SDK o enlace ocupado": ProcedureReturn 0: EndIf
@@ -67,13 +67,14 @@ Procedure.i InstalarSDK(origen.s,version.s,aplicar.i)
   If Not aplicar: PrintN("Anade --aplicar para instalar."): ProcedureReturn 1: EndIf
   paquetes="install -y --no-install-recommends gcc binutils libc6-dev pkg-config libx11-dev libgtk-3-0 xvfb libxtst6 libcurl4 zlib1g libgl1"
   Ejecutar("/usr/bin/apt-get","update",1800000): If codigoComando: errorSDK=diagnostico: ProcedureReturn 0: EndIf
-  simulacion=Ejecutar("/usr/bin/apt-get","-s "+paquetes,1800000)
-  If codigoComando Or Len(simulacion)>60000 Or FindString(simulacion,"Inst python") Or FindString(simulacion,"Inst libpython"): errorSDK="No se confirma instalacion de dependencias sin Python": ProcedureReturn 0: EndIf
+  If Not SimularDependenciasAdmin(paquetes): errorSDK=diagnostico: ProcedureReturn 0: EndIf
   SetEnvironmentVariable("DEBIAN_FRONTEND","noninteractive")
   Ejecutar("/usr/bin/apt-get",paquetes,1800000): If codigoComando: errorSDK=diagnostico: ProcedureReturn 0: EndIf
-  If tipo("/opt/pbremote/sdk")=-2: CreateDirectory("/opt/pbremote/sdk"): PosPermisos("/opt/pbremote/sdk",493): EndIf
-  bloqueoOperacion=PosAbrir("/var/cache/pbremote/operaciones.lock",$A0000,0)
-  If bloqueoOperacion<0 Or PosBloquear(bloqueoOperacion,6): errorSDK="Hay operaciones remotas activas": ProcedureReturn 0: EndIf
+  If tipo("/opt/pbremote/sdk")=-2
+    If Not CreateDirectory("/opt/pbremote/sdk") Or PosPermisos("/opt/pbremote/sdk",493): errorSDK="No se pudo crear el almacen SDK": ProcedureReturn 0: EndIf
+  ElseIf tipo("/opt/pbremote/sdk")<>-1: errorSDK="Almacen SDK inseguro": ProcedureReturn 0
+  EndIf
+  If Not BloquearOperacionesAdmin(): errorSDK=diagnostico: ProcedureReturn 0: EndIf
   *patron=UTF8("/opt/pbremote/sdk/.instalar-XXXXXX")
   If *patron
     If PosCarpetaTemporal(*patron): etapa=PeekS(*patron,-1,#PB_UTF8): EndIf
@@ -89,15 +90,20 @@ Procedure.i InstalarSDK(origen.s,version.s,aplicar.i)
     If Not mover(etapa+"/sdk",destino): errorSDK="No se pudo publicar el SDK": Break: EndIf
     publicado=1
     If Not mover(etapa+"/enlace-gui","/opt/pbremote/enlace-gui"): errorSDK="No se pudo publicar el enlace GTK": Break: EndIf
+    enlacePublicado=1
     If EnlaceSDK(destino,"/opt/purebasic"): errorSDK="No se pudo activar el SDK": Break: EndIf
     activado=1
     j=CreateJSON(#PB_Any): If Not j: errorSDK="Sin memoria": Break: EndIf
     r=SetJSONObject(JSONValue(j)): SetJSONString(AddJSONMember(r,"version"),version): SetJSONString(AddJSONMember(r,"ruta"),destino)
+    perfilPublicado=1 ; Destino reservado: tambien retirar si falla fsync despues del rename.
     ok=PublicarInstalacion("/etc/pbremote/sdk.json",ComposeJSON(j),420): FreeJSON(j)
-    If Not ok: errorSDK="No se pudo escribir el perfil de SDK": EndIf
+    If Not ok: errorSDK="No se pudo escribir el perfil de SDK": Else: perfilPublicado=1: EndIf
   Until 1
   PosCerrar(bloqueoOperacion): bloqueoOperacion=-1
   If ok
+    texto=Ejecutar("/usr/bin/systemctl","is-active pbremote-gui.service"): activoAnterior=Bool(texto="active")
+    texto=Ejecutar("/usr/bin/systemctl","is-enabled pbremote-gui.service"): habilitadoPrevio=texto: habilitadoAnterior=Bool(texto="enabled" Or texto="enabled-runtime")
+    servicioIntentado=1
     Ejecutar("/usr/bin/systemctl","enable --now pbremote-gui.service")
     ok=Bool(codigoComando=0): If Not ok: errorSDK="No se pudo activar el visor": EndIf
     If ok
@@ -108,16 +114,30 @@ Procedure.i InstalarSDK(origen.s,version.s,aplicar.i)
   EndIf
   If Not ok
     ; Revertir solo los destinos creados por esta invocacion, bajo el bloqueo.
-    motivo=errorSDK: Ejecutar("/usr/bin/systemctl","stop pbremote-gui.service"): Ejecutar("/usr/bin/systemctl","disable pbremote-gui.service"): bloqueoOperacion=PosAbrir("/var/cache/pbremote/operaciones.lock",$A0000,0)
-    If bloqueoOperacion>=0 And PosBloquear(bloqueoOperacion,6)=0
-      If activado: PosQuitar("/opt/purebasic"): EndIf
-      If publicado: borrar(destino): EndIf
-      If tipo("/opt/pbremote/enlace-gui")=-1: borrar("/opt/pbremote/enlace-gui"): EndIf
-      If activado: PosQuitar("/etc/pbremote/sdk.json"): EndIf
+    motivo=errorSDK
+    If servicioIntentado
+      If Not activoAnterior
+        Ejecutar("/usr/bin/systemctl","stop pbremote-gui.service"): If codigoComando: reversion=0: EndIf
+      EndIf
+      If Not habilitadoAnterior Or habilitadoPrevio="enabled-runtime"
+        Ejecutar("/usr/bin/systemctl","disable pbremote-gui.service"): If codigoComando: reversion=0: EndIf
+        If habilitadoPrevio="enabled-runtime"
+          Ejecutar("/usr/bin/systemctl","enable --runtime pbremote-gui.service"): If codigoComando: reversion=0: EndIf
+        EndIf
+      EndIf
+    EndIf
+    If BloquearOperacionesAdmin()
+      If Not RetirarCreacionAdmin("/opt/purebasic",activado): reversion=0: EndIf
+      If Not RetirarCreacionAdmin("/etc/pbremote/sdk.json",perfilPublicado): reversion=0: EndIf
+      If Not RetirarCreacionAdmin("/opt/pbremote/enlace-gui",enlacePublicado,1): reversion=0: EndIf
+      If Not RetirarCreacionAdmin(destino,publicado,1): reversion=0: EndIf
+    Else: reversion=0
     EndIf
     errorSDK=motivo
+    If Not reversion: errorSDK+" REVERSION INCOMPLETA; revisar /opt/purebasic, "+destino+", enlace-gui, sdk.json y el visor antes de reintentar.": EndIf
   EndIf
-  borrar(etapa): ProcedureReturn ok
+  If Not borrar(etapa): errorSDK+" Limpieza de etapa pendiente: "+etapa: ok=0: EndIf
+  ProcedureReturn ok
 EndProcedure
 CompilerIf Not Defined(SondaSDK,#PB_Constant)
 OpenConsole(): PosUmask(63): PosSenal(13,1)

@@ -1,0 +1,44 @@
+VALIDACION DE AUDITORIA - 4 de diciembre de 2026
+Servidor 0.10.1-piloto / cliente 0.9.3 / PureBasic 6.41 Linux x64
+
+CORRECTO: validacion de direcciones para authorized_keys.
+CORRECTO: nombres de versiones sin escape de directorio.
+CORRECTO: copia SDK con huellas y permisos; enlaces rechazados sin seguirlos.
+CORRECTO: 16 comprobaciones de fechas, UTF8, listado y ordenacion.
+CORRECTO: captura UTF-8, truncamiento, reversion propia, manifiesto exacto, enlaces rotos y contencion real de flock.
+CORRECTO: pantalla de prueba visible aceptada; captura negra, truncada y formato incompatible rechazados.
+Plan: SDK 6.41 desde <repositorio>/salida/pruebas/fixture_transacciones/caso-1/fs/origen; dependencias de compilacion y visor; enlace privado GTK sin Python.
+CORRECTO: transaccion SDK, caso 1.
+Plan: SDK 6.41 desde <repositorio>/salida/pruebas/fixture_transacciones/caso-2/fs/origen; dependencias de compilacion y visor; enlace privado GTK sin Python.
+
+CORRECTO: transaccion SDK, caso 2.
+Plan: SDK 6.41 desde <repositorio>/salida/pruebas/fixture_transacciones/caso-3/fs/origen; dependencias de compilacion y visor; enlace privado GTK sin Python.
+
+CORRECTO: transaccion SDK, caso 3.
+Plan: SDK 6.41 desde <repositorio>/salida/pruebas/fixture_transacciones/caso-4/fs/origen; dependencias de compilacion y visor; enlace privado GTK sin Python.
+
+CORRECTO: transaccion SDK, caso 4.
+CORRECTO: cuatro transacciones SDK con limites apt/systemd simulados; copia, huellas, permisos, enlaces, bloqueo y reversion reales en carpetas temporales.
+CORRECTO: 16 comprobaciones de flujo y generacion.
+CORRECTO: unico .sh generado, verificado y ejecutado; resultado 42.
+CORRECTO: solicitud de biblioteca .so y descarga directa verificada y funcion Sumar ejecutada con resultado 42.
+Pruebas locales completadas. La instalacion real en Debian limpio se valida por separado.
+
+COMPROBACIONES ADICIONALES
+Construccion de quince ejecutables Linux: retorno 0.
+Cliente completo y CLI Linux: retorno 0.
+Verificador XImage/Xlib/PNG: retorno 0.
+Verificador exec/errno: retorno 0.
+Instalador autocontenido generado; cabecera sh valida.
+Arranque del instalador sin root: rechazo esperado, retorno 1.
+Distribucion integrada: sha256sum -c ARCHIVOS.sha256, retorno 0.
+Empaquetador con archivo adicional: rechazo esperado, retorno 1; salida no publicada.
+Datos de terceros: sha256sum -c DATOS.sha256, retorno 0.
+Fuentes PB/PBI: cabecera UTF-8 BOM comprobada.
+
+LIMITES
+No se ha instalado administrativamente la nueva base en un VPS limpio.
+No se ha ejecutado el nuevo diagnostico X11 en un VPS limpio.
+No se ha compilado ni comprobado visualmente el cliente Windows.
+No se ha restaurado el sistema completo en otro VPS.
+Las cuatro transacciones SDK usan limites administrativos simulados.

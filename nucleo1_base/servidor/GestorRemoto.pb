@@ -13,7 +13,7 @@ Procedure LimpiarTrabajosFinalizados()
   Wend
   FinishDirectory(d)
 EndProcedure
-If ProgramParameter(0)="--revision": OpenConsole(): PrintN("0.10.0-piloto"): End: EndIf
+If ProgramParameter(0)="--revision": OpenConsole(): PrintN(#RevisionServidor): End: EndIf
 ; Contrato N03: un proceso por peticion, un bloqueo y una sola respuesta.
 Define *buf=AllocateMemory(#MaxMensaje+1),n.i,texto.s,*codificado,ok.i,m.i,jDiagnostico.i,rDiagnostico.i,kDiagnostico.s
 If Not *buf: End 1: EndIf

@@ -1,5 +1,5 @@
 ﻿EnableExplicit
-UseSHA2Fingerprint()
+XIncludeFile "../comun/linux/Administracion.pbi"
 ImportC ""
   SenalRecuperacion.i(senal.l,manejador.i) As "signal"
   IdentidadEfectiva.l() As "geteuid"
@@ -15,26 +15,10 @@ Procedure.s CitaRecuperacion(texto.s)
   ProcedureReturn Chr(34)+texto+Chr(34)
 EndProcedure
 Procedure.s EjecutarRecuperacion(archivo.s,parametros.s,plazo.i=1800000)
-  Protected p.i=RunProgram(archivo,parametros,"",#PB_Program_Open|#PB_Program_Read|#PB_Program_Error|#PB_Program_UTF8),texto.s,err.s,n.i,inicio.i=ElapsedMilliseconds(),*buf=AllocateMemory(65537)
-  retornoRecuperacion=125: errorRecuperacion=""
-  If Not p Or Not *buf
-    If p: KillProgram(p): CloseProgram(p): EndIf
-    If *buf: FreeMemory(*buf): EndIf
-    ProcedureReturn ""
-  EndIf
-  Repeat
-    n=AvailableProgramOutput(p): If n>65536: n=65536: EndIf
-    If n>0
-      n=ReadProgramData(p,*buf,n): PokeA(*buf+n,0)
-      If Len(texto)<1048576: texto+PeekS(*buf,-1,#PB_UTF8): EndIf
-    EndIf
-    err=ReadProgramError(p): If Len(errorRecuperacion)<65536 And err<>"": errorRecuperacion+err+Chr(10): EndIf
-    If Not ProgramRunning(p) And AvailableProgramOutput(p)=0: Break: EndIf
-    If ElapsedMilliseconds()-inicio>plazo: KillProgram(p): errorRecuperacion+"Plazo agotado": Break: EndIf
-    Delay(10)
-  ForEver
-  WaitProgram(p): retornoRecuperacion=ProgramExitCode(p): CloseProgram(p): FreeMemory(*buf)
-  ProcedureReturn Trim(Trim(Trim(texto,Chr(10)),Chr(13)))
+  Protected texto.s=Ejecutar(archivo,parametros,plazo)
+  retornoRecuperacion=codigoComando: errorRecuperacion=diagnostico
+  If salidaTruncada: retornoRecuperacion=125: errorRecuperacion+" Salida administrativa incompleta": EndIf
+  ProcedureReturn texto
 EndProcedure
 Procedure.s LeerRecuperacion(ruta.s)
   Protected f.i=ReadFile(#PB_Any,ruta),texto.s,n.i,*buf
@@ -64,4 +48,21 @@ Procedure.i RutaNucleoRecuperacion(ruta.s)
   ; SDK resuelto desde /opt/purebasic si este es un enlace a otra carpeta /opt.
   If Left(ruta,4)="opt/" And Not FindString(Mid(ruta,5),"/") And Left(Mid(ruta,5),9)="purebasic" And Not FindString(ruta,".."): ProcedureReturn #True: EndIf
   ProcedureReturn #False
+EndProcedure
+
+Procedure.i DestinoLibreRecuperacion(ruta.s)
+  ; lstat distingue un enlace roto de una ruta realmente ausente.
+  ProcedureReturn Bool(Left(ruta,1)="/" And tipo(ruta)=-2)
+EndProcedure
+Procedure.i IdentidadLibreRecuperacion(clase.s,valor.s)
+  EjecutarRecuperacion("/usr/bin/getent",clase+" "+valor)
+  ProcedureReturn Bool(retornoRecuperacion=2)
+EndProcedure
+
+Procedure.i IdentidadPerfilRecuperacion(objeto.i,campo.s)
+  Protected m.i=GetJSONMember(objeto,campo),valor.q
+  If Not m Or JSONType(m)<>#PB_JSON_Number: ProcedureReturn 0: EndIf
+  valor=GetJSONInteger(m)
+  If valor<1 Or valor>2147483647 Or GetJSONDouble(m)<>valor: ProcedureReturn 0: EndIf
+  ProcedureReturn valor
 EndProcedure

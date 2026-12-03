@@ -1,6 +1,6 @@
 # Nucleo 2: instalacion del SDK y sistema completo
 
-Requiere la base consolidada 0.10.0-piloto. No instala el SDK comercial desde GitHub: el administrador obtiene del fabricante el paquete Linux x64 correspondiente a su licencia y lo extrae en una carpeta.
+Requiere la base consolidada 0.10.1-piloto. No instala el SDK comercial desde GitHub: el administrador obtiene del fabricante el paquete Linux x64 correspondiente a su licencia y lo extrae en una carpeta.
 
 Ejemplo para una carpeta `/root/purebasic` y version 6.41, primero en modo plan:
 
@@ -20,7 +20,7 @@ El SDK se publica en `/opt/pbremote/sdk/6.41` y se activa mediante `/opt/purebas
 
 La carpeta de origen puede estar en un montaje noexec: la consulta del compilador se realiza despues de copiarlo a la etapa de instalacion.
 
-Antes de confirmar, se inicia el visor y se ejecuta el diagnostico completo: aislamiento, lectura de zona, compilacion C, arranque de un programa grafico, captura 800x600, cierre y limpieza del proyecto propio. Si falla, se intenta retirar los destinos publicados por esta instalacion. Las dependencias apt permanecen.
+Antes de confirmar, se inicia el visor y se ejecuta el diagnostico completo: aislamiento, lectura de zona, compilacion C, arranque de un programa grafico, captura 800x600 con el color de la ventana, cierre y limpieza del proyecto propio. Si falla, se intenta retirar solo los destinos publicados por esta instalacion y conservar el estado previo del visor. Una retirada incompleta se comunica expresamente. Las dependencias apt permanecen.
 
 Tambien puedes repetir el diagnostico posteriormente:
 

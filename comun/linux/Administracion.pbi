@@ -2,6 +2,7 @@
 UseSHA2Fingerprint()
 XIncludeFile "00_posix.pbi"
 XIncludeFile "01_protocolo.pbi"
+Global salidaTruncada.i
 Global diagnostico.s,codigoComando.i,bloqueoInstalacion.i=-1,bloqueoOperacion.i=-1
 Procedure.s Comillas(valor.s)
   If FindString(valor,Chr(34)) Or FindString(valor,Chr(10)) Or FindString(valor,Chr(13)): ProcedureReturn "": EndIf
@@ -17,11 +18,12 @@ Procedure.s LimpiarSalida(texto.s)
   ProcedureReturn Mid(texto,inicio,fin-inicio+1)
 EndProcedure
 Procedure.s Ejecutar(archivo.s,parametros.s,plazo.i=35000)
-  Protected p.i=RunProgram(archivo,parametros,"",#PB_Program_Open|#PB_Program_Read|#PB_Program_Error|#PB_Program_UTF8),texto.s,error.s,n.i,inicio.i,*buf=AllocateMemory(65537)
-  codigoComando=125: diagnostico=""
-  If Not p Or Not *buf
+  Protected p.i=RunProgram(archivo,parametros,"",#PB_Program_Open|#PB_Program_Read|#PB_Program_Error|#PB_Program_UTF8),texto.s,error.s,n.i,inicio.i,total.i,copiar.i,*captura=AllocateMemory(65537),*buf=AllocateMemory(65537)
+  codigoComando=125: diagnostico="": salidaTruncada=0
+  If Not p Or Not *buf Or Not *captura
     If p: KillProgram(p): CloseProgram(p): EndIf
     If *buf: FreeMemory(*buf): EndIf
+    If *captura: FreeMemory(*captura): EndIf
     diagnostico="No se pudo ejecutar "+archivo: ProcedureReturn ""
   EndIf
   inicio=ElapsedMilliseconds()
@@ -30,7 +32,10 @@ Procedure.s Ejecutar(archivo.s,parametros.s,plazo.i=35000)
     If n>0
       If n>65536: n=65536: EndIf
       n=ReadProgramData(p,*buf,n)
-      If n>0 And Len(texto)<65536: PokeA(*buf+n,0): texto+PeekS(*buf,-1,#PB_UTF8): EndIf
+      If n>0
+        copiar=n: If copiar>65536-total: copiar=65536-total: salidaTruncada=1: EndIf
+        If copiar>0: CopyMemory(*buf,*captura+total,copiar): total+copiar: EndIf
+      EndIf
     EndIf
     error=ReadProgramError(p): If error<>"" And Len(diagnostico)<65536: diagnostico+error+Chr(10): EndIf
     If Not ProgramRunning(p) And AvailableProgramOutput(p)=0: Break: EndIf
@@ -38,6 +43,7 @@ Procedure.s Ejecutar(archivo.s,parametros.s,plazo.i=35000)
     Delay(10)
   ForEver
   WaitProgram(p): codigoComando=ProgramExitCode(p): CloseProgram(p): FreeMemory(*buf)
+  texto=PeekS(*captura,total,#PB_UTF8|#PB_ByteLength): FreeMemory(*captura)
   ProcedureReturn LimpiarSalida(texto)
 EndProcedure
 Procedure.s LeerTexto(ruta.s)
@@ -73,7 +79,7 @@ Procedure.i PublicarBinario(origen.s,destino.s,modo.i)
   fd=PosTemporal(*nombre): temporal=PeekS(*nombre,-1,#PB_UTF8): FreeMemory(*nombre)
   If fd<0: ProcedureReturn #False: EndIf
   PosCerrar(fd)
-  ok=Bool(CopyFile(origen,temporal) And LCase(FileFingerprint(origen,#PB_Cipher_SHA2,256))=LCase(FileFingerprint(temporal,#PB_Cipher_SHA2,256)))
+  ok=Bool(CopyFile(origen,temporal) And Len(FileFingerprint(origen,#PB_Cipher_SHA2,256))=64 And LCase(FileFingerprint(origen,#PB_Cipher_SHA2,256))=LCase(FileFingerprint(temporal,#PB_Cipher_SHA2,256)))
   If ok
     fd=PosAbrir(temporal,$A0000,0)
     If fd>=0: ok=Bool(PosSincronizar(fd)=0): PosCerrar(fd): Else: ok=#False: EndIf
@@ -121,4 +127,40 @@ Procedure.s SolicitarVPS(texto.s,esperado.i=1)
     If Not ocupado Or ElapsedMilliseconds()-inicio>=5000: ProcedureReturn "": EndIf
     Delay(50)
   ForEver
+EndProcedure
+
+; Compartido por los instaladores: esperar al cierre de la ultima peticion RPC.
+Procedure.i BloquearOperacionesAdmin(plazo.i=5000,ruta.s="/var/cache/pbremote/operaciones.lock")
+  Protected inicio.i=ElapsedMilliseconds(),numeroError.i
+  If bloqueoOperacion>=0: PosCerrar(bloqueoOperacion): bloqueoOperacion=-1: EndIf
+  bloqueoOperacion=PosAbrir(ruta,$A0000,0)
+  If bloqueoOperacion<0: diagnostico="No se pudo abrir el bloqueo de operaciones": ProcedureReturn 0: EndIf
+  Repeat
+    If PosBloquear(bloqueoOperacion,6)=0: ProcedureReturn 1: EndIf
+    numeroError=ErrorPosix()
+    If (numeroError<>11 And numeroError<>4) Or ElapsedMilliseconds()-inicio>=plazo: Break: EndIf
+    Delay(50)
+  ForEver
+  PosCerrar(bloqueoOperacion): bloqueoOperacion=-1
+  diagnostico="No se obtuvo el bloqueo de operaciones dentro del plazo": ProcedureReturn 0
+EndProcedure
+Procedure.i SimularDependenciasAdmin(argumentos.s)
+  Protected texto.s
+  SetEnvironmentVariable("LC_ALL","C")
+  texto=Ejecutar("/usr/bin/apt-get","-s "+argumentos,1800000)
+  If codigoComando Or salidaTruncada: diagnostico="La simulacion apt fallo o su salida esta incompleta": ProcedureReturn 0: EndIf
+  If FindString(texto,"Inst python") Or FindString(texto,"Inst libpython") Or FindString(texto,"Inst pypy")
+    diagnostico="La simulacion apt incorpora Python": ProcedureReturn 0
+  EndIf
+  ProcedureReturn 1
+EndProcedure
+
+; Solo retirar publicaciones registradas por esta invocacion.
+Procedure.i RetirarCreacionAdmin(ruta.s,propia.i,arbol.i=0)
+  If Not propia Or tipo(ruta)=-2: ProcedureReturn 1: EndIf
+  If arbol
+    If tipo(ruta)<>-1: ProcedureReturn 0: EndIf
+    ProcedureReturn borrar(ruta)
+  EndIf
+  ProcedureReturn Bool(PosQuitar(ruta)=0)
 EndProcedure

@@ -4,7 +4,7 @@ Desarrollo y pruebas de PureBasic Linux desde Windows, con SSH y ejecucion aisla
 
 Proyecto independiente. Codigo propio en PureBasic, con licencia MIT. Primera plataforma de servidor: Debian 12 amd64. El cliente se construye con PureBasic 6.41 para Windows x64.
 
-**Estado: 0.10.0-piloto, consolidacion inicial.** Los programas compilan y hay pruebas locales. La nueva instalacion completa en un VPS limpio todavia debe validarse. El sistema anterior se probo de forma incremental en un VPS real; eso no sustituye la prueba de este instalador nuevo. No se debe ejecutar sobre aquella instalacion existente: la base rechaza sobrescribirla.
+**Estado: 0.10.1-piloto, integracion revisada.** Los programas compilan y hay pruebas locales. La nueva instalacion completa en un VPS limpio todavia debe validarse. El sistema anterior se probo de forma incremental en un VPS real; eso no sustituye la prueba de este instalador nuevo. No se debe ejecutar sobre aquella instalacion existente: la base rechaza sobrescribirla.
 
 ## Tres nucleos
 
@@ -43,6 +43,6 @@ La instalacion conserva la red, WireGuard, el firewall y la configuracion genera
 
 ## Desarrollo y validacion
 
-Consulta [arquitectura](docs/ARQUITECTURA.md), [validacion](docs/VALIDACION.md) y [trabajo pendiente](docs/PENDIENTES.md). Los comandos sin `--aplicar` de los instaladores muestran el plan. El diagnostico completo solo confirma si consigue compilar, abrir un programa y verificar su captura en el VPS real.
+Consulta la [auditoria y sus correcciones](docs/AUDITORIA_2026-12-04.md), [arquitectura](docs/ARQUITECTURA.md), [validacion](docs/VALIDACION.md) y [trabajo pendiente](docs/PENDIENTES.md). Los comandos sin `--aplicar` de los instaladores muestran el plan. El diagnostico completo solo confirma si consigue compilar, abrir un programa y verificar su captura en el VPS real.
 
 Los fuentes se guardan en UTF-8 con BOM, que necesita PureBasic para interpretar sus caracteres. Los binarios generados, el SDK oficial, perfiles reales, claves y recuperaciones privadas se excluyen del repositorio. Los avisos de terceros se conservan en [TERCEROS.md](TERCEROS.md).

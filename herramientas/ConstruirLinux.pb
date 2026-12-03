@@ -1,20 +1,6 @@
 ﻿EnableExplicit
 UseSHA2Fingerprint()
-XIncludeFile "../comun/linux/Administracion.pbi"
-Procedure.s ManifiestoArbol(raiz.s,carpeta.s)
-  Protected d.i=ExamineDirectory(#PB_Any,carpeta,"*"),nombre.s,ruta.s,texto.s
-  If Not d: ProcedureReturn "": EndIf
-  While NextDirectoryEntry(d)
-    nombre=DirectoryEntryName(d): If nombre="." Or nombre="..": Continue: EndIf
-    ruta=carpeta+"/"+nombre
-    If tipo(ruta)=-1
-      texto+ManifiestoArbol(raiz,ruta)
-    ElseIf tipo(ruta)>=0
-      texto+LCase(FileFingerprint(ruta,#PB_Cipher_SHA2,256))+"  "+Mid(ruta,Len(raiz)+2)+Chr(10)
-    EndIf
-  Wend
-  FinishDirectory(d): ProcedureReturn texto
-EndProcedure
+XIncludeFile "../comun/linux/Manifiesto.pbi"
 OpenConsole()
 Define raiz.s=RTrim(GetCurrentDirectory(),"/"),sdk.s=ProgramParameter(0),destino.s=raiz+"/salida/linux",i.i,nombre.s,fuente.s,binario.s,registro.s,f.i,manifesto.s
 If CountProgramParameters()<>1 Or FileSize(sdk+"/compilers/pbcompilerc")<1
@@ -46,5 +32,6 @@ If Not CopyFile(raiz+"/pruebas/servidor/PruebaCaptura.pb",destino+"/datos/Prueba
 If Not CopyFile(raiz+"/recuperacion/plantilla_recuperacion.txt",destino+"/plantilla_recuperacion.txt"): End 1: EndIf
 ; La integridad cubre todos los datos y unidades ademas de los binarios.
 manifesto=ManifiestoArbol(destino,destino)
+If errorManifiesto<>"" Or manifesto="": PrintN("Manifiesto no confirmado: "+errorManifiesto): End 1: EndIf
 If Not PublicarInstalacion(destino+"/ARCHIVOS.sha256",manifesto,420): End 1: EndIf
 PrintN("Distribucion Linux preparada en "+destino)

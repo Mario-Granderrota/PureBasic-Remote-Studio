@@ -33,7 +33,7 @@ Equivalente usando una distribucion Linux extraida:
 
 La instalacion crea `pbremote` para el acceso restringido por SSH y `pbbuild` para trabajos. La clave autorizada exige la IP configurada, impide reenvios y obliga a ejecutar el puente nativo. Este solo admite el comando de protocolo `pbremote-v0`; no concede una consola remota general.
 
-Se instalan los sockets RPC y de lectura de la zona. La compilacion aun no esta disponible porque el SDK pertenece al nucleo 2. El cliente debe mostrar la base accesible y el SDK ausente.
+Se instalan los sockets RPC y de lectura de la zona. Antes de confirmar se exige el diagnostico local de gestor, zona y aislamiento. Este diagnostico no sustituye la autenticacion desde Windows; la politica SSH existente debe admitir pbremote. La compilacion aun no esta disponible porque el SDK pertenece al nucleo 2. El cliente debe mostrar la base accesible y el SDK ausente.
 
 ## Conectar desde Windows
 

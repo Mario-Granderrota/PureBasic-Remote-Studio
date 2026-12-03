@@ -1,4 +1,5 @@
-﻿#MaxArchivo=8*1024*1024
+﻿XIncludeFile "Version.pbi"
+#MaxArchivo=8*1024*1024
 #MaxMensaje=12*1024*1024
 #Raiz="/srv/pbremote/"
 #Cache="/var/cache/pbremote/trabajos/"

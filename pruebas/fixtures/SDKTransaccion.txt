@@ -1,0 +1,46 @@
+﻿EnableExplicit
+#SondaSDK=1
+Declare.s EjecutarSonda(archivo.s,parametros.s,plazo.i=35000)
+XIncludeFile "SDK.pb"
+Global llamadas.s
+Procedure.s EjecutarSonda(archivo.s,parametros.s,plazo.i=35000)
+  codigoComando=0: diagnostico="": llamadas+archivo+" "+parametros+Chr(10)
+  If archivo="/usr/bin/apt-get"
+    CompilerIf @CASO@=1
+      If Left(parametros,8)="install "
+        CreateDirectory("@RAIZ@/opt/pbremote/enlace-gui")
+        Protected f.i=CreateFile(#PB_Any,"@RAIZ@/opt/pbremote/enlace-gui/ajeno.txt")
+        WriteString(f,"ajeno",#PB_UTF8): CloseFile(f)
+      EndIf
+    CompilerEndIf
+    ProcedureReturn ""
+  EndIf
+  If archivo="/usr/bin/systemctl"
+    If Left(parametros,9)="is-active"
+      CompilerIf @CASO@=3: ProcedureReturn "active": CompilerElse: ProcedureReturn "inactive": CompilerEndIf
+    EndIf
+    If Left(parametros,10)="is-enabled"
+      CompilerIf @CASO@=3: ProcedureReturn "enabled-runtime": CompilerElse: ProcedureReturn "disabled": CompilerEndIf
+    EndIf
+    ProcedureReturn ""
+  EndIf
+  If Right(archivo,12)="/diagnostico"
+    CompilerIf @CASO@<>4: codigoComando=1: diagnostico="fallo inyectado": CompilerEndIf
+    ProcedureReturn ""
+  EndIf
+  ProcedureReturn Ejecutar(archivo,parametros,plazo)
+EndProcedure
+OpenConsole()
+baseSDK="@RAIZ@/opt/pbremote"
+Define ok.i=InstalarSDK("@RAIZ@/origen","6.41",1)
+CompilerIf @CASO@=1
+  If ok Or LeerTexto("@RAIZ@/opt/pbremote/enlace-gui/ajeno.txt")<>"ajeno" Or tipo("@RAIZ@/opt/pbremote/sdk/6.41")<>-2 Or FindString(llamadas,"systemctl"): PrintN(errorSDK+llamadas): End 1: EndIf
+CompilerElseIf @CASO@=2
+  If ok Or tipo("@RAIZ@/opt/purebasic")<>-2 Or tipo("@RAIZ@/etc/pbremote/sdk.json")<>-2 Or tipo("@RAIZ@/opt/pbremote/enlace-gui")<>-2 Or Not FindString(llamadas,"stop pbremote-gui.service") Or Not FindString(llamadas,"disable pbremote-gui.service"): PrintN(errorSDK+llamadas): End 1: EndIf
+CompilerElseIf @CASO@=3
+  If ok Or FindString(llamadas,"stop pbremote-gui.service") Or Not FindString(llamadas,"enable --runtime pbremote-gui.service") Or tipo("@RAIZ@/opt/purebasic")<>-2: PrintN(errorSDK+llamadas): End 1: EndIf
+CompilerElse
+  If Not ok Or tipo("@RAIZ@/opt/purebasic")<>-3 Or tipo("@RAIZ@/etc/pbremote/sdk.json")<1 Or tipo("@RAIZ@/opt/pbremote/sdk/6.41")<>-1: PrintN(errorSDK+llamadas): End 1: EndIf
+CompilerEndIf
+If bloqueoOperacion>=0: PosCerrar(bloqueoOperacion): EndIf
+PrintN("CORRECTO: transaccion SDK, caso @CASO@.")

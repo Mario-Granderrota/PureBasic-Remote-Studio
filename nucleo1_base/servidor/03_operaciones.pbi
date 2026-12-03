@@ -227,7 +227,7 @@ Procedure.i Operar()
   If op="estado"
     dir=NuevoTrabajo(): If dir="" Or Not CreateDirectory(dir+"/datos"): ProcedureReturn Fallo("No se pudo crear trabajo"): EndIf
     codigo=EjecutarTrabajo(dir,"estado","","","0","0")
-    Texto("mensaje","Conexion correcta"): Texto("revision_gestor","0.10.0-piloto")
+    Texto("mensaje","Conexion correcta"): Texto("revision_gestor",#RevisionServidor)
     Numero("libre",libre(#Raiz)): Logico("c_instalado",Bool(tipo("/opt/purebasic/compilers/pbcompilerc")>0)): Logico("asm_instalado",Bool(tipo("/opt/purebasic/compilers/pbcompiler")>0))
     Logico("sandbox_instalado",Bool(tipo("/usr/bin/bwrap")>0)): Logico("sandbox_operativo",Bool(codigo=0))
     Texto("diagnostico_sandbox",GetJSONString(GetJSONMember(salida,"registro")))

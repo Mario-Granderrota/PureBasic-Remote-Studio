@@ -20,8 +20,9 @@ fi
 if [ "$modo" = --restaurar ] || [ "$modo" = --restaurar-con-red-y-ssh ]; then
   [ "$(id -u)" = 0 ] || { printf '%s\n' 'Ejecuta como root.' >&2; exit 1; }
 fi
-temporal=$(mktemp -d "${TMPDIR:-/tmp}/pbrecuperar.XXXXXXXX")
+temporal=$(mktemp -d "${PBREMOTE_TMPDIR:-$HOME}/.pbrecuperar.XXXXXXXX")
 trap 'rm -rf -- "$temporal"' 0
+trap 'exit 129' HUP
 trap 'exit 130' INT
 trap 'exit 143' TERM
 base64 -d > "$temporal/datos.tar.gz" <<'PBREMOTE_ARCHIVO_INTEGRADO'

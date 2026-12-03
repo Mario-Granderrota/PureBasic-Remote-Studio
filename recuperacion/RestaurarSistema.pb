@@ -12,35 +12,50 @@ Procedure.i FijarClaveRecuperacion(nombre.s,clave.s)
   ProcedureReturn ok
 EndProcedure
 Procedure.i RestaurarSistema(archivo.s,base.s,conRed.i)
-  Protected j.i=LoadJSON(#PB_Any,base+"/perfil.json"),r.i,a.i,e.i,i.i,nombre.s,grupo.s,linea.s,actual.s,uid.i,gid.i,home.s,shell.s,clave.s,parametros.s,ruta.s,lista.s,simulacion.s,os.s,obligatorias.i
+  Protected j.i=LoadJSON(#PB_Any,base+"/perfil.json"),r.i,a.i,e.i,i.i,nombre.s,grupo.s,linea.s,actual.s,uid.i,gid.i,home.s,shell.s,clave.s,parametros.s,ruta.s,lista.s,simulacion.s,os.s,obligatorias.i,nombres.s,identidades.s,grupos.s,gids.s
+  Protected NewMap rutasVistas.i()
   If Not j: PrintN("Perfil de recuperacion no valido."): ProcedureReturn 0: EndIf
   r=JSONValue(j)
+  If JSONType(r)<>#PB_JSON_Object: FreeJSON(j): ProcedureReturn 0: EndIf
   os=LeerRecuperacion("/etc/os-release")
   If Not FindString(Chr(10)+os+Chr(10),Chr(10)+"ID=debian"+Chr(10)) Or Not FindString(os,~"VERSION_ID=\"12\"") Or EjecutarRecuperacion("/usr/bin/dpkg","--print-architecture")<>"amd64": PrintN("Se requiere Debian 12 amd64."): FreeJSON(j): ProcedureReturn 0: EndIf
   For i=1 To 4
     ruta=StringField("/opt/pbremote|/opt/purebasic|/etc/pbremote|/srv/pbremote",i,"|")
-    If FileSize(ruta)<>-1: PrintN("El destino ya contiene "+ruta+". No se sobrescribe una instalacion."): FreeJSON(j): ProcedureReturn 0: EndIf
+    If Not DestinoLibreRecuperacion(ruta): PrintN("El destino ya contiene "+ruta+". No se sobrescribe una instalacion."): FreeJSON(j): ProcedureReturn 0: EndIf
   Next
   a=GetJSONMember(r,"cuentas")
   If Not a Or JSONType(a)<>#PB_JSON_Array Or JSONArraySize(a)<>2: FreeJSON(j): ProcedureReturn 0: EndIf
   ; Validar nombres e identidades antes de instalar paquetes o escribir datos.
   For i=0 To 1
     e=GetJSONElement(a,i): nombre=CadenaRecuperacion(e,"nombre"): grupo=CadenaRecuperacion(e,"grupo")
-    uid=GetJSONInteger(GetJSONMember(e,"uid")): gid=GetJSONInteger(GetJSONMember(e,"gid"))
+    uid=IdentidadPerfilRecuperacion(e,"uid"): gid=IdentidadPerfilRecuperacion(e,"gid")
     If (nombre<>"pbremote" And nombre<>"pbbuild") Or Not NombreCuentaRecuperacion(grupo) Or uid<1 Or gid<1: FreeJSON(j): ProcedureReturn 0: EndIf
-    actual=EjecutarRecuperacion("/usr/bin/getent","passwd "+nombre)
-    If actual<>"" Or EjecutarRecuperacion("/usr/bin/getent","passwd "+Str(uid))<>"": PrintN("Nombre o UID ya ocupado: "+nombre+". Se conserva el sistema de destino."): FreeJSON(j): ProcedureReturn 0: EndIf
-    actual=EjecutarRecuperacion("/usr/bin/getent","group "+grupo)
-    If actual<>"" Or EjecutarRecuperacion("/usr/bin/getent","group "+Str(gid))<>"": PrintN("Grupo o GID ya ocupado: "+grupo): FreeJSON(j): ProcedureReturn 0: EndIf
+    If FindString(nombres,"|"+nombre+"|") Or FindString(identidades,"|"+Str(uid)+"|") Or FindString(grupos,"|"+grupo+"|") Or FindString(gids,"|"+Str(gid)+"|"): PrintN("Identidades duplicadas en el perfil."): FreeJSON(j): ProcedureReturn 0: EndIf
+    nombres+"|"+nombre+"|": identidades+"|"+Str(uid)+"|": grupos+"|"+grupo+"|": gids+"|"+Str(gid)+"|"
+    If Not IdentidadLibreRecuperacion("passwd",nombre) Or Not IdentidadLibreRecuperacion("passwd",Str(uid)): PrintN("Nombre o UID ya ocupado: "+nombre+". Se conserva el sistema de destino."): FreeJSON(j): ProcedureReturn 0: EndIf
+    If Not IdentidadLibreRecuperacion("group",grupo) Or Not IdentidadLibreRecuperacion("group",Str(gid)): PrintN("Grupo o GID ya ocupado: "+grupo): FreeJSON(j): ProcedureReturn 0: EndIf
   Next
   a=GetJSONMember(r,"rutas"): If Not a Or JSONType(a)<>#PB_JSON_Array Or JSONArraySize(a)<4 Or JSONArraySize(a)>20: FreeJSON(j): ProcedureReturn 0: EndIf
   For i=0 To JSONArraySize(a)-1
     ruta=GetJSONString(GetJSONElement(a,i))
     If Not RutaNucleoRecuperacion(ruta): PrintN("Ruta de restauracion no admitida."): FreeJSON(j): ProcedureReturn 0: EndIf
     If ruta="opt/pbremote" Or ruta="opt/purebasic" Or ruta="etc/pbremote" Or ruta="srv/pbremote": obligatorias+1: EndIf
+    If FindMapElement(rutasVistas(),ruta) Or Not DestinoLibreRecuperacion("/"+ruta): PrintN("Ruta repetida u ocupada: "+ruta): FreeJSON(j): ProcedureReturn 0: EndIf
+    AddMapElement(rutasVistas(),ruta): rutasVistas()=1
     lista+" "+CitaRecuperacion(ruta)
   Next
   If obligatorias<>4: PrintN("Faltan rutas esenciales del perfil."): FreeJSON(j): ProcedureReturn 0: EndIf
+  If Not DestinoLibreRecuperacion("/var/cache/pbremote"): PrintN("Cache existente; se conserva."): FreeJSON(j): ProcedureReturn 0: EndIf
+  a=GetJSONMember(r,"cuentas")
+  For i=0 To 1
+    e=GetJSONElement(a,i): nombre=CadenaRecuperacion(e,"nombre"): home=CadenaRecuperacion(e,"home"): shell=CadenaRecuperacion(e,"shell")
+    If nombre="pbremote"
+      If (home<>"/var/lib/pbremote-ssh" And home<>"/home/pbremote") Or (shell<>"/bin/sh" And shell<>"/bin/bash"): PrintN("Cuenta SSH incompatible."): FreeJSON(j): ProcedureReturn 0: EndIf
+      If Not FindMapElement(rutasVistas(),Mid(home,2)): PrintN("Falta el hogar SSH en el perfil."): FreeJSON(j): ProcedureReturn 0: EndIf
+    Else
+      If home<>"/nonexistent" Or (shell<>"/usr/sbin/nologin" And shell<>"/bin/false"): PrintN("Cuenta de aislamiento incompatible."): FreeJSON(j): ProcedureReturn 0: EndIf
+    EndIf
+  Next
   PrintN("Instalando dependencias Debian. Puede tardar varios minutos...")
   EjecutarRecuperacion("/usr/bin/apt-get","update")
   If retornoRecuperacion<>0: PrintN("No se pudo actualizar el indice apt."): FreeJSON(j): ProcedureReturn 0: EndIf
@@ -55,9 +70,10 @@ Procedure.i RestaurarSistema(archivo.s,base.s,conRed.i)
   a=GetJSONMember(r,"cuentas")
   For i=0 To 1
     e=GetJSONElement(a,i): nombre=CadenaRecuperacion(e,"nombre"): grupo=CadenaRecuperacion(e,"grupo")
-    uid=GetJSONInteger(GetJSONMember(e,"uid")): gid=GetJSONInteger(GetJSONMember(e,"gid"))
+    uid=IdentidadPerfilRecuperacion(e,"uid"): gid=IdentidadPerfilRecuperacion(e,"gid")
     home=CadenaRecuperacion(e,"home"): shell=CadenaRecuperacion(e,"shell"): clave=CadenaRecuperacion(e,"clave")
     If CitaRecuperacion(home)="" Or CitaRecuperacion(shell)="" Or CitaRecuperacion(clave)="": FreeJSON(j): ProcedureReturn 0: EndIf
+    If Not IdentidadLibreRecuperacion("passwd",nombre) Or Not IdentidadLibreRecuperacion("passwd",Str(uid)) Or Not IdentidadLibreRecuperacion("group",grupo) Or Not IdentidadLibreRecuperacion("group",Str(gid)): PrintN("Identidad ocupada despues de instalar dependencias; no se continua."): FreeJSON(j): ProcedureReturn 0: EndIf
     EjecutarRecuperacion("/usr/sbin/groupadd","--gid "+Str(gid)+" "+grupo)
     If retornoRecuperacion<>0: PrintN("No se pudo crear el grupo "+grupo): FreeJSON(j): ProcedureReturn 0: EndIf
     parametros="--system --no-create-home --uid "+Str(uid)+" --gid "+Str(gid)+" --home-dir "+CitaRecuperacion(home)+" --shell "+CitaRecuperacion(shell)+" "+nombre
@@ -72,6 +88,8 @@ Procedure.i RestaurarSistema(archivo.s,base.s,conRed.i)
     EjecutarRecuperacion("/usr/bin/install","-d -o pbbuild -g pbbuild -m 0700 "+ruta)
     If retornoRecuperacion<>0: PrintN("No se pudo preparar la cache."): FreeJSON(j): ProcedureReturn 0: EndIf
   Next
+  EjecutarRecuperacion("/usr/bin/install","-o pbbuild -g pbbuild -m 0600 /dev/null /var/cache/pbremote/operaciones.lock")
+  If retornoRecuperacion<>0: PrintN("No se pudo preparar el bloqueo de operaciones."): FreeJSON(j): ProcedureReturn 0: EndIf
   If conRed
     ; Conservar la configuracion SSH y WireGuard nueva antes de sustituirla.
     ruta=EjecutarRecuperacion("/usr/bin/mktemp","-d /root/red-anterior-pbremote.XXXXXXXX")

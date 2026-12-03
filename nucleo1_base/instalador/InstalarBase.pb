@@ -1,13 +1,13 @@
 ﻿EnableExplicit
-XIncludeFile "../../comun/linux/Administracion.pbi"
+XIncludeFile "../../comun/linux/Manifiesto.pbi"
 ImportC ""
   PropietarioBase.l(ruta.p-utf8,usuario.l,grupo.l) As "chown"
 EndImport
-Global raizPaquete.s,errorBase.s,usuarioRemotoCreado.i,usuarioCompiladorCreado.i
+Global raizPaquete.s,errorBase.s,usuarioRemotoCreado.i,usuarioCompiladorCreado.i,datosBaseCreados.i,socketsBaseIntentados.i
 Global NewList rutasCreadas.s()
 Procedure.i OrdenBase(archivo.s,parametros.s,plazo.i=35000)
-  Ejecutar(archivo,parametros,plazo)
-  If codigoComando: errorBase=archivo+": "+diagnostico: ProcedureReturn 0: EndIf
+  Protected registroOrden.s=Ejecutar(archivo,parametros,plazo)
+  If codigoComando: errorBase=archivo+": "+LimpiarSalida(diagnostico+Chr(10)+registroOrden): ProcedureReturn 0: EndIf
   ProcedureReturn 1
 EndProcedure
 Procedure.i CrearBase(ruta.s,modo.i,compilador.i=0)
@@ -18,25 +18,40 @@ Procedure.i CrearBase(ruta.s,modo.i,compilador.i=0)
   ProcedureReturn 1
 EndProcedure
 Procedure.i ArchivoBase(ruta.s,texto.s,modo.i)
-  If tipo(ruta)<>-2 Or Not PublicarInstalacion(ruta,texto,modo): errorBase="No se pudo publicar "+ruta: ProcedureReturn 0: EndIf
-  AddElement(rutasCreadas()): rutasCreadas()=ruta: ProcedureReturn 1
+  If tipo(ruta)<>-2: errorBase="Destino ocupado: "+ruta: ProcedureReturn 0: EndIf
+  AddElement(rutasCreadas()): rutasCreadas()=ruta
+  If Not PublicarInstalacion(ruta,texto,modo): errorBase="No se pudo publicar "+ruta: ProcedureReturn 0: EndIf
+  ProcedureReturn 1
 EndProcedure
-Procedure RevertirBase()
-  If tipo("/opt/pbremote/datos")=-1: borrar("/opt/pbremote/datos"): EndIf
-  Ejecutar("/usr/bin/systemctl","stop pbremote.socket pbremote-zona.socket pbremote-gui.service")
-  Ejecutar("/usr/bin/systemctl","disable pbremote.socket pbremote-zona.socket pbremote-gui.service")
+Procedure.i RevertirBase()
+  Protected ok.i=1
+  If socketsBaseIntentados
+    Ejecutar("/usr/bin/systemctl","stop pbremote.socket pbremote-zona.socket")
+    If codigoComando: ok=0: EndIf
+    Ejecutar("/usr/bin/systemctl",~"stop \"pbremote@*.service\" \"pbremote-zona@*.service\"")
+    If codigoComando: ok=0: EndIf
+    Ejecutar("/usr/bin/systemctl","disable pbremote.socket pbremote-zona.socket")
+    If codigoComando: ok=0: EndIf
+  EndIf
+  If Not RetirarCreacionAdmin("/opt/pbremote/datos",datosBaseCreados,1): ok=0: EndIf
   If LastElement(rutasCreadas())
     Repeat
       If tipo(rutasCreadas())=-1
-        ; Solo retirar directorios vacios; no borrar datos que alguien haya creado entretanto.
-        DeleteDirectory(rutasCreadas(),"",0)
-      ElseIf tipo(rutasCreadas())>=0: PosQuitar(rutasCreadas())
+        ; Conservar archivos que hayan aparecido despues de crear el directorio.
+        If Not DeleteDirectory(rutasCreadas(),"",0): ok=0: EndIf
+      ElseIf tipo(rutasCreadas())<>-2
+        If PosQuitar(rutasCreadas()): ok=0: EndIf
       EndIf
     Until Not PreviousElement(rutasCreadas())
   EndIf
-  If usuarioRemotoCreado: Ejecutar("/usr/sbin/userdel","pbremote"): EndIf
-  If usuarioCompiladorCreado: Ejecutar("/usr/sbin/userdel","pbbuild"): EndIf
-  Ejecutar("/usr/bin/systemctl","daemon-reload")
+  If usuarioRemotoCreado
+    Ejecutar("/usr/sbin/userdel","pbremote"): If codigoComando: ok=0: EndIf
+  EndIf
+  If usuarioCompiladorCreado
+    Ejecutar("/usr/sbin/userdel","pbbuild"): If codigoComando: ok=0: EndIf
+  EndIf
+  Ejecutar("/usr/bin/systemctl","daemon-reload"): If codigoComando: ok=0: EndIf
+  ProcedureReturn ok
 EndProcedure
 Procedure.i IPv4Base(texto.s)
   Protected i.i,k.i,parte.s
@@ -75,11 +90,10 @@ Procedure.i InstalarBase(cliente.s,claveArchivo.s,aplicar.i)
   PrintN("Plan: cuentas pbremote y pbbuild; SSH restringido a "+cliente+"; proyectos y zona de trabajo; aislamiento nativo.")
   PrintN("La red, WireGuard y la configuracion general de SSH se conservan. No se instala el SDK en esta fase.")
   If Not aplicar: PrintN("Plan revisado. Anade --aplicar para instalar."): ProcedureReturn 1: EndIf
-  If Not OrdenBase("/usr/bin/sha256sum","-c "+Comillas(raizPaquete+"/ARCHIVOS.sha256")): ProcedureReturn 0: EndIf
+  If Not ValidarManifiestoAdmin(raizPaquete): errorBase=diagnostico: ProcedureReturn 0: EndIf
   paquetes="install -y --no-install-recommends openssh-server bubblewrap util-linux"
   If Not OrdenBase("/usr/bin/apt-get","update",1800000): ProcedureReturn 0: EndIf
-  simulacion=Ejecutar("/usr/bin/apt-get","-s "+paquetes,1800000)
-  If codigoComando Or Len(simulacion)>60000 Or FindString(simulacion,"Inst python") Or FindString(simulacion,"Inst libpython"): errorBase="Dependencias no verificadas sin Python": ProcedureReturn 0: EndIf
+  If Not SimularDependenciasAdmin(paquetes): errorBase=diagnostico: ProcedureReturn 0: EndIf
   SetEnvironmentVariable("DEBIAN_FRONTEND","noninteractive")
   If Not OrdenBase("/usr/bin/apt-get",paquetes,1800000): ProcedureReturn 0: EndIf
   If Not OrdenBase("/usr/sbin/useradd","--system --user-group --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin pbbuild"): ProcedureReturn 0: EndIf
@@ -98,25 +112,31 @@ Procedure.i InstalarBase(cliente.s,claveArchivo.s,aplicar.i)
   For i=1 To 12
     nombre=StringField("gestor_remoto|puente_ssh|aislar_trabajo|gcc|zona_remota|grafico_servicio|grafico_agente|consola_agente|gestionar_sdk|diagnostico|crear_recuperacion|restaurar_sistema",i,"|")
     ruta="/opt/pbremote/bin/"+nombre
-    If Not PublicarBinario(raizPaquete+"/bin/"+nombre,ruta,493) Or PropietarioBase(ruta,0,0): errorBase="Error publicando "+nombre: ProcedureReturn 0: EndIf
     AddElement(rutasCreadas()): rutasCreadas()=ruta
+    If Not PublicarBinario(raizPaquete+"/bin/"+nombre,ruta,493): errorBase="Error publicando "+nombre: ProcedureReturn 0: EndIf
+    If PropietarioBase(ruta,0,0): errorBase="Error de propietario: "+nombre: ProcedureReturn 0: EndIf
   Next
+  If tipo("/opt/pbremote/datos")<>-2 Or Not CreateDirectory("/opt/pbremote/datos"): errorBase="Destino de datos ocupado": ProcedureReturn 0: EndIf
+  datosBaseCreados=1
   If Not CopyDirectory(raizPaquete+"/datos","/opt/pbremote/datos","",#PB_FileSystem_Recursive)
     errorBase="No se pudieron copiar los datos auxiliares": ProcedureReturn 0
   EndIf
   If Not OrdenBase("/usr/bin/chown","-R --no-dereference root:root /opt/pbremote/datos"): ProcedureReturn 0: EndIf
   If Not ArchivoBase("/opt/pbremote/plantilla_recuperacion.txt",LeerTexto(raizPaquete+"/plantilla_recuperacion.txt"),420): ProcedureReturn 0: EndIf
   clave="from="+Chr(34)+cliente+Chr(34)+",restrict,command="+Chr(34)+"/opt/pbremote/bin/puente_ssh"+Chr(34)+" "+StringField(clave,1," ")+" "+StringField(clave,2," ")+" pbremote"+Chr(10)
-  If Not ArchivoBase("/var/lib/pbremote-ssh/.ssh/authorized_keys",clave,420) Or Not ArchivoBase("/etc/pbremote/revision","0.10.0-piloto"+Chr(10),420): ProcedureReturn 0: EndIf
+  If Not ArchivoBase("/var/lib/pbremote-ssh/.ssh/authorized_keys",clave,420) Or Not ArchivoBase("/etc/pbremote/revision",#RevisionServidor+Chr(10),420): ProcedureReturn 0: EndIf
   For i=1 To 5
     nombre=StringField("pbremote.socket|pbremote@.service|pbremote-zona.socket|pbremote-zona@.service|pbremote-gui.service",i,"|")
     texto=LeerTexto(raizPaquete+"/unidades/"+nombre)
     If texto="" Or Not ArchivoBase("/etc/systemd/system/"+nombre,texto,420): ProcedureReturn 0: EndIf
   Next
-  If Not OrdenBase("/usr/bin/systemctl","daemon-reload") Or Not OrdenBase("/usr/bin/systemctl","enable --now pbremote.socket pbremote-zona.socket"): ProcedureReturn 0: EndIf
+  If Not OrdenBase("/usr/bin/systemctl","daemon-reload"): ProcedureReturn 0: EndIf
+  socketsBaseIntentados=1
+  If Not OrdenBase("/usr/bin/systemctl","enable --now pbremote.socket pbremote-zona.socket"): ProcedureReturn 0: EndIf
   If Not OrdenBase("/usr/sbin/sshd","-t"): ProcedureReturn 0: EndIf
   estado=SolicitarVPS(~"{\"v\":0,\"op\":\"zona_listar\",\"ruta\":\"\",\"desde\":0,\"version\":\"\"}")
   If estado="": errorBase="No se confirma el lector de zona: "+diagnostico: ProcedureReturn 0: EndIf
+  If Not OrdenBase("/opt/pbremote/bin/diagnostico","",180000): errorBase="No se confirma el aislamiento nativo: "+errorBase: ProcedureReturn 0: EndIf
   ProcedureReturn 1
 EndProcedure
 CompilerIf Not Defined(SondaBase,#PB_Constant)
@@ -141,7 +161,9 @@ SetCurrentDirectory(raizPaquete)
 ok=InstalarBase(cliente,clave,aplicar)
 If Not ok
   PrintN("INSTALACION NO CONFIRMADA: "+errorBase)
-  If usuarioCompiladorCreado Or usuarioRemotoCreado: RevertirBase(): EndIf
+  If usuarioCompiladorCreado Or usuarioRemotoCreado
+    If Not RevertirBase(): PrintN("REVERSION INCOMPLETA: revisa cuentas, unidades y rutas pbremote; se conservan los directorios que no esten vacios."): EndIf
+  EndIf
 ElseIf aplicar: PrintN("BASE INSTALADA. Configura el cliente con tu IP del VPS, puerto SSH, clave privada y known_hosts verificado.")
 EndIf
 If bloqueoInstalacion>=0: PosCerrar(bloqueoInstalacion): EndIf

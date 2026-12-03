@@ -12,7 +12,7 @@ Procedure.i CrearRecuperacion(destino.s,base.s,incluirZona.i)
   Protected *patron,etapa.s,meta.s,j.i,r.i,a.i,e.i,i.i,k.i,linea.s,grupo.s,datos.s,revision.s,home.s,nombre.s,unidad.s,ruta.s,lista.s,huella.s,plantilla.s,antes.s,despues.s,temporal.s,ok.i
   Protected f.i,g.i,n.i,leidos.i,*buf=AllocateMemory(786432),codificado.s,esperado.q
   If Not *buf: ProcedureReturn #False: EndIf
-  If FileSize(destino)<>-1 Or LCase(GetExtensionPart(destino))<>"sh": PrintN("El destino debe ser un .sh nuevo."): FreeMemory(*buf): ProcedureReturn 0: EndIf
+  If tipo(destino)<>-2 Or LCase(GetExtensionPart(destino))<>"sh": PrintN("El destino debe ser un .sh nuevo."): FreeMemory(*buf): ProcedureReturn 0: EndIf
   plantilla=LeerRecuperacion(base+"/plantilla_recuperacion.txt")
   If CountString(plantilla,"@DATOS@")<>1 Or CountString(plantilla,"@HUELLA@")<>1 Or CountString(plantilla,"@REVISION@")<>1: PrintN("Plantilla ausente o incorrecta."): FreeMemory(*buf): ProcedureReturn 0: EndIf
   If FileSize(base+"/bin/restaurar_sistema")<1 Or FileSize("/opt/pbremote/bin/gestor_remoto")<1 Or FileSize("/opt/purebasic/compilers/pbcompilerc")<1: PrintN("Falta el restaurador, el gestor o el SDK."): FreeMemory(*buf): ProcedureReturn 0: EndIf
@@ -79,10 +79,11 @@ Procedure.i CrearRecuperacion(destino.s,base.s,incluirZona.i)
   EjecutarRecuperacion("/usr/bin/tar",ruta)
   If retornoRecuperacion<>0: PrintN("No se pudo crear una copia consistente. "+errorRecuperacion): PrintN("Carpeta temporal de la operacion: "+etapa): FreeMemory(*buf): ProcedureReturn 0: EndIf
   huella=LCase(FileFingerprint(datos,#PB_Cipher_SHA2,256))
+  If Len(huella)<>64: PrintN("No se pudo calcular la huella del archivo integrado."): FreeMemory(*buf): ProcedureReturn 0: EndIf
   plantilla=ReplaceString(plantilla,"@HUELLA@",huella): plantilla=ReplaceString(plantilla,"@REVISION@",CitaShellRecuperacion("Recuperacion Remote Studio "+revision))
   antes=StringField(plantilla,1,"@DATOS@"): despues=StringField(plantilla,2,"@DATOS@")
   temporal=destino+".temporal-"+Str(Random(2147483647))
-  If FileSize(temporal)<>-1: FreeMemory(*buf): ProcedureReturn 0: EndIf
+  If tipo(temporal)<>-2: FreeMemory(*buf): ProcedureReturn 0: EndIf
   temporalSalidaRecuperacion=temporal
   f=CreateFile(#PB_Any,temporal): g=ReadFile(#PB_Any,datos)
   If Not f Or Not g
@@ -101,7 +102,7 @@ Procedure.i CrearRecuperacion(destino.s,base.s,incluirZona.i)
   PrintN("Verificando el .sh generado antes de publicarlo...")
   EjecutarRecuperacion("/bin/sh",CitaRecuperacion(temporal)+" --verificar")
   If retornoRecuperacion<>0: PrintN("El archivo no supera su verificacion; no se publica."): ProcedureReturn 0: EndIf
-  If Not RenameFile(temporal,destino): PrintN("No se pudo publicar el archivo."): ProcedureReturn 0: EndIf
+  If Not mover(temporal,destino): PrintN("No se pudo publicar el archivo."): ProcedureReturn 0: EndIf
   temporalSalidaRecuperacion=""
   ; La copia temporal contiene identidades: retirar solo el directorio propio.
   EjecutarRecuperacion("/usr/bin/rm","-rf -- "+CitaRecuperacion(etapa)): etapaPrivadaRecuperacion=""

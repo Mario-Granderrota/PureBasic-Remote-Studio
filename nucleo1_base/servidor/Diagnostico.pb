@@ -1,5 +1,6 @@
 ﻿EnableExplicit
 XIncludeFile "../../comun/linux/Administracion.pbi"
+XIncludeFile "../../comun/linux/VerificarPantalla.pbi"
 Global carpetaRespaldo.s,errorVisor.s,proyectoSonda.s,sesionSonda.s,proyectoCreado.i
 Procedure.i HexadecimalVisor(texto.s,tam.i)
   Protected i.i
@@ -36,7 +37,7 @@ Procedure.s PedidoVisor(op.s)
       SetJSONString(AddJSONMember(r,"ruta"),"PruebaCaptura.pb")
       SetJSONString(AddJSONMember(r,"motor"),"c"): SetJSONString(AddJSONMember(r,"formato"),"gui")
       SetJSONBoolean(AddJSONMember(r,"hilos"),#False): SetJSONBoolean(AddJSONMember(r,"optimizar"),#False)
-    Case "gui_cerrar"
+    Case "gui_cerrar","gui_ver"
       SetJSONString(AddJSONMember(r,"sesion"),sesionSonda)
     Case "revision","borrar"
       SetJSONString(AddJSONMember(r,"ambito"),"proyecto"): SetJSONString(AddJSONMember(r,"ruta"),"")
@@ -75,7 +76,7 @@ Procedure.i VerificarPantallaVisor(texto.s)
     If *png
       n=Base64Decoder(datos,*png,tam+1)
       If n=tam And Base64Encoder(*png,tam)=datos And LCase(Fingerprint(*png,tam,#PB_Cipher_SHA2,256))=hash
-        ok=Bool(PeekQ(*png)=$0A1A0A0D474E5089 And EnteroCabeceraVisor(*png+16)=800 And EnteroCabeceraVisor(*png+20)=600)
+        ok=MarcadorPantalla(*png,tam)
       EndIf
       FreeMemory(*png)
     EndIf
@@ -83,7 +84,7 @@ Procedure.i VerificarPantallaVisor(texto.s)
   FreeJSON(j): ProcedureReturn ok
 EndProcedure
 Procedure.i ProbarVisor()
-  Protected texto.s,j.i,r.i,m.i,ruta.s,codigo.i=-1
+  Protected texto.s,j.i,r.i,m.i,ruta.s,codigo.i=-1,inicio.i
   proyectoSonda="Sonda_Visor_"+Str(Date())+"_"+Right(carpetaRespaldo,6)
   If SolicitarVPS(PedidoVisor("crear"))="": errorVisor="No se pudo crear el proyecto exclusivo de comprobacion: "+diagnostico: ProcedureReturn 0: EndIf
   proyectoCreado=1
@@ -105,6 +106,11 @@ Procedure.i ProbarVisor()
   r=JSONValue(j): SetJSONString(AddJSONMember(r,"ruta"),ruta): texto=ComposeJSON(j): FreeJSON(j)
   PrintN("Abriendo el programa y solicitando una captura X11 real de 800x600...")
   texto=SolicitarVPS(texto): sesionSonda=CampoVisor(texto,"sesion")
+  inicio=ElapsedMilliseconds()
+  While HexadecimalVisor(sesionSonda,32) And Not VerificarPantallaVisor(texto) And ElapsedMilliseconds()-inicio<5000
+    Delay(150): texto=SolicitarVPS(PedidoVisor("gui_ver"))
+    If texto="": Break: EndIf
+  Wend
   If Not HexadecimalVisor(sesionSonda,32) Or Not VerificarPantallaVisor(texto)
     errorVisor="El programa grafico no permanece activo o no se confirma su captura. "+diagnostico
     If texto<>""
@@ -127,7 +133,7 @@ j=Analizar(texto)
 If Not j: PrintN("No se confirma el gestor: "+diagnostico): End 1: EndIf
 r=JSONValue(j): m=GetJSONMember(r,"sandbox_operativo")
 ok=Bool(m And JSONType(m)=#PB_JSON_Boolean And GetJSONBoolean(m)): FreeJSON(j)
-If Not ok: PrintN("El aislamiento de trabajos no supera la prueba real"): End 1: EndIf
+If Not ok: PrintN("El aislamiento de trabajos no supera la prueba real: "+CampoVisor(texto,"diagnostico_sandbox")): End 1: EndIf
 texto=SolicitarVPS(~"{\"v\":0,\"op\":\"zona_listar\",\"ruta\":\"\",\"desde\":0,\"version\":\"\"}")
 If texto="": PrintN("No se confirma la zona de trabajo: "+diagnostico): End 1: EndIf
 PrintN("CORRECTO: gestor, zona de trabajo y aislamiento nativo operativos.")
@@ -136,5 +142,5 @@ If completo
   ok=ProbarVisor()
   If Not LimpiarSondaVisor(): PrintN("Limpieza pendiente del proyecto propio: "+proyectoSonda): ok=0: EndIf
   If Not ok: PrintN("PRUEBA COMPLETA NO CONFIRMADA: "+errorVisor): End 1: EndIf
-  PrintN("CORRECTO: compilacion C, programa grafico activo y captura 800x600 verificados en el VPS.")
+  PrintN("CORRECTO: compilacion C, programa grafico activo y captura 800x600 con el color del programa verificados en el VPS.")
 EndIf

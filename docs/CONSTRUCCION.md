@@ -29,7 +29,7 @@ Tambien se puede copiar toda `salida/linux` y ejecutar directamente `bin/instala
 
 ## Windows
 
-Abre `nucleo3_studio/ConstruirWindows.pb` en PureBasic Windows x64 y ejecutalo desde el IDE. Selecciona `Compilers/pbcompilerc.exe`. Genera `nucleo3_studio/bin_093/RemoteStudio.exe` y `pbremote-cli.exe`. El cliente consolidado mantiene la interfaz 0.9.3; el nuevo servidor se identifica como 0.10.0-piloto.
+Abre `nucleo3_studio/ConstruirWindows.pb` en PureBasic Windows x64 y ejecutalo desde el IDE. Selecciona `Compilers/pbcompilerc.exe`. Genera `nucleo3_studio/bin_093/RemoteStudio.exe` y `pbremote-cli.exe`. El cliente consolidado mantiene la interfaz 0.9.3; el nuevo servidor se identifica como 0.10.1-piloto.
 
 Todos los .pb y .pbi usan UTF-8 con BOM. El constructor verifica esa cabecera para evitar textos como `Â·` o puntos suspensivos mal interpretados.
 
@@ -44,4 +44,4 @@ Despues de construir Linux:
 ./salida/linux/bin/verificar_arranque
 ```
 
-Las pruebas locales no instalan nada en el VPS. La comprobacion real de SSH, cuentas, systemd y namespaces se realiza en un Debian limpio de prueba. No se publica como estable hasta completarla.
+Las pruebas locales incluyen copia y reversion en carpetas temporales, contencion de bloqueos, captura, flujo, generacion y ejecucion de un .sh y compilacion, descarga y carga de una .so. Los limites apt/systemd se simulan en los casos del gestor SDK. `salida/pruebas` debe ser nueva. Las pruebas locales no instalan nada en el VPS. La comprobacion real de SSH, cuentas, systemd y namespaces se realiza en un Debian limpio de prueba. No se publica como estable hasta completarla.

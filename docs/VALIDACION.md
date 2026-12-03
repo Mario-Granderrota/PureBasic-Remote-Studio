@@ -25,3 +25,7 @@ Todavia no se ha ejecutado:
 La instalacion anterior, ensamblada incrementalmente, si obtuvo captura X11 real y programa activo en el VPS del usuario con la correccion 0.9.2. Ese resultado se conserva como antecedente de los agentes, no como prueba de los nuevos instaladores.
 
 No se declara esta integracion una version estable. La siguiente validacion debe realizarse en un VPS limpio de prueba. La instalacion base rechaza el VPS de trabajo existente y no se ha modificado desde este desarrollo.
+
+## Revision posterior
+
+El 4 de diciembre de 2026 se corrigieron defectos administrativos y se ampliaron las pruebas automaticas, incluida ejecucion del .sh y carga de una .so. Consulta la [auditoria completa](AUDITORIA_2026-12-04.md) y su [registro](VALIDACION_AUDITORIA.txt). Se mantienen expresamente los limites de despliegue y Windows indicados arriba.

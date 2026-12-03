@@ -17,7 +17,7 @@ El visor y la consola usan `grafico_servicio`, que mantiene una sesion por vez y
 
 ## Contratos de compatibilidad
 
-Se conserva el protocolo JSON v0, el comando SSH fijo `pbremote-v0` y los nombres de las cuentas. El servidor consolidado informa `0.10.0-piloto`; el sufijo mantiene desactivado el antiguo mecanismo remoto de actualizacion del SDK, que no es el nuevo gestor administrativo.
+Se conserva el protocolo JSON v0, el comando SSH fijo `pbremote-v0` y los nombres de las cuentas. El servidor consolidado informa `0.10.1-piloto`; el sufijo mantiene desactivado el antiguo mecanismo remoto de actualizacion del SDK, que no es el nuevo gestor administrativo.
 
 No se ejecutan nombres de archivo como instrucciones shell. Se mantienen limites de mensajes, huellas SHA-256, revisiones antes de modificar, rechazo de escapes y enlaces en rutas operativas y limites de tiempo y recursos.
 

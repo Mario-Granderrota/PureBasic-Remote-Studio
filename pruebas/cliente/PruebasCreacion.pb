@@ -17,7 +17,7 @@ Procedure.s ServidorCreacion(texto.s,*canal.Canal)
   resultado=ComposeJSON(j): FreeJSON(j): FreeMemory(*buf): ProcedureReturn resultado
 EndProcedure
 OpenConsole()
-Define s.Solicitud,j.i,r.i,base.s=ProgramParameter(0),huella.s
+Define s.Solicitud,j.i,r.i,base.s=ProgramParameter(0),huella.s,biblioteca.i
 archivoServidor=ProgramParameter(1)
 If base="" Or FileSize(base)<>-2 Or FileSize(archivoServidor)<1: End 1: EndIf
 s\op="compilar": s\proyecto="P": s\ruta="biblioteca.pb": s\motor="c": s\formato="so"
@@ -28,5 +28,10 @@ FreeJSON(j): huella=LCase(FileFingerprint(archivoServidor,#PB_Cipher_SHA2,256))
 s\op="descargar_salida": s\ruta=huella+".so": s\origen="resultado": s\local=RTrim(base,"/"+Chr(92))+"/biblioteca_guardada.so"
 Trabajo::Trabajar(@s,@ServidorCreacion(),0)
 If s\errorTransporte<>"" Or solicitudesPrueba<>1 Or LCase(FileFingerprint(s\local,#PB_Cipher_SHA2,256))<>huella: PrintN(s\errorTransporte): End 4: EndIf
+biblioteca=OpenLibrary(#PB_Any,s\local)
+If Not biblioteca: PrintN("No se pudo cargar la biblioteca descargada"): End 5: EndIf
+If Not GetFunction(biblioteca,"Sumar"): End 6: EndIf
+If CallCFunction(biblioteca,"Sumar",17,25)<>42: End 7: EndIf
+CloseLibrary(biblioteca)
 DeleteFile(s\local)
-PrintN("CORRECTO: solicitud de biblioteca .so y descarga directa verificada sin listado de resultados.")
+PrintN("CORRECTO: solicitud de biblioteca .so y descarga directa verificada y funcion Sumar ejecutada con resultado 42.")
