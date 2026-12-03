@@ -1,0 +1,26 @@
+[Unit]
+Description=PureBasic Remote Studio - gestor aislado
+[Service]
+User=pbbuild
+Group=pbbuild
+ExecStart=/opt/pbremote/bin/gestor_remoto
+StandardInput=socket
+StandardOutput=socket
+StandardError=journal
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateNetwork=yes
+PrivateDevices=yes
+RestrictAddressFamilies=AF_UNIX AF_NETLINK
+ReadWritePaths=/srv/pbremote /var/cache/pbremote
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+UMask=0077
+RuntimeMaxSec=180
+MemoryMax=768M
+TasksMax=64
+CPUQuota=100%
+LimitFSIZE=16777216

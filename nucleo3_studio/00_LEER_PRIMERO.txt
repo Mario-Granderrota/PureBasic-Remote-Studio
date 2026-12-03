@@ -1,0 +1,14 @@
+REMOTE STUDIO - CLIENTE 0.9.3 EN EL REPOSITORIO CONSOLIDADO
+
+Abre ConstruirWindows.pb con PureBasic 6.41 Windows x64 y ejecutalo.
+Selecciona pbcompilerc.exe. Salida: bin_093/RemoteStudio.exe.
+Consulta ../docs/CLIENTE.md y ../docs/CONSTRUCCION.md.
+
+F7 Revisar sintaxis. F9 Probar en Linux. Ctrl+B Crear salida (.sh o .so).
+F6 Zona del VPS. F5 Actualizar.
+
+Compatible con la instalacion incremental 0.8.1 y con la base consolidada
+0.10.0-piloto. No ejecutes el instalador base sobre el VPS existente.
+
+El .sh de un programa integra su binario. El instalador publico del VPS y
+la recuperacion privada del sistema son productos diferentes.

@@ -1,0 +1,34 @@
+[Unit]
+Description=PureBasic Remote Studio - consola y visor
+After=local-fs.target
+[Service]
+Type=exec
+User=pbbuild
+Group=pbbuild
+ExecStart=/opt/pbremote/bin/grafico_servicio
+RuntimeDirectory=pbremote-gui
+RuntimeDirectoryMode=0700
+UMask=0077
+Restart=on-failure
+RestartSec=2
+KillMode=control-group
+TimeoutStopSec=3
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateNetwork=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX AF_NETLINK
+ReadOnlyPaths=/srv/pbremote
+ReadWritePaths=/run/pbremote-gui /var/cache/pbremote/pruebas
+InaccessiblePaths=-/etc/ssh -/etc/wireguard
+MemoryMax=768M
+TasksMax=64
+CPUQuota=100%
+LimitFSIZE=16777216
+[Install]
+WantedBy=multi-user.target

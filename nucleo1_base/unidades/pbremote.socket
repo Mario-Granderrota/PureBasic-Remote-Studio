@@ -1,0 +1,12 @@
+[Unit]
+Description=PureBasic Remote Studio - RPC
+[Socket]
+ListenStream=/run/pbremote.sock
+SocketUser=pbremote
+SocketGroup=pbremote
+SocketMode=0600
+Accept=yes
+RemoveOnStop=yes
+MaxConnections=16
+[Install]
+WantedBy=sockets.target

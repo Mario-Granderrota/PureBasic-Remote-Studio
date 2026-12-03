@@ -1,0 +1,17 @@
+﻿
+; CONTRATO C65: GUI y CLI incluyen este núcleo común; ninguna incluye a la otra.
+XIncludeFile "00_modelo.pbi"
+XIncludeFile "01_conexion.pbi"
+XIncludeFile "02_archivos.pbi"
+XIncludeFile "23_salidas_linux.pbi"
+XIncludeFile "03_transporte.pbi"
+XIncludeFile "04_versiones.pbi"
+XIncludeFile "05_protocolo.pbi"
+XIncludeFile "06_perfil.pbi"
+XIncludeFile "07_transferencias.pbi"
+XIncludeFile "08_sdk.pbi"
+XIncludeFile "09_peticiones.pbi"
+XIncludeFile "17_lotes.pbi"
+XIncludeFile "21_descarga_zona.pbi"
+XIncludeFile "10_trabajo.pbi"
+XIncludeFile "11_servicio.pbi"

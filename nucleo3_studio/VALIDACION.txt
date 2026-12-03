@@ -1,0 +1,2 @@
+Consulta ../docs/VALIDACION.md.
+El .exe se genera en Windows con ConstruirWindows.pb.

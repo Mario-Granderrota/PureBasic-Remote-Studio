@@ -1,0 +1,48 @@
+#!/bin/sh
+set -eu
+umask 077
+modo=${1:---ayuda}
+case "$modo" in
+  --verificar|--extraer|--restaurar|--restaurar-con-red-y-ssh) ;;
+  *)
+    printf '%s\n' @REVISION@
+    printf '%s\n' 'Uso: sh recuperacion.sh --verificar'
+    printf '%s\n' '     sh recuperacion.sh --extraer /ruta/nueva'
+    printf '%s\n' '     sudo sh recuperacion.sh --restaurar'
+    printf '%s\n' '     sudo sh recuperacion.sh --restaurar-con-red-y-ssh'
+    printf '%s\n' 'Contiene SDK, proyectos y configuracion privada del servidor. Guardalo fuera del VPS.'
+    exit 0 ;;
+esac
+if [ "$modo" = --extraer ]; then
+  [ "$#" = 2 ] || { printf '%s\n' 'Indica una carpeta nueva.' >&2; exit 2; }
+  [ ! -e "$2" ] && [ ! -L "$2" ] || { printf '%s\n' 'El destino ya existe.' >&2; exit 2; }
+fi
+if [ "$modo" = --restaurar ] || [ "$modo" = --restaurar-con-red-y-ssh ]; then
+  [ "$(id -u)" = 0 ] || { printf '%s\n' 'Ejecuta como root.' >&2; exit 1; }
+fi
+temporal=$(mktemp -d "${TMPDIR:-/tmp}/pbrecuperar.XXXXXXXX")
+trap 'rm -rf -- "$temporal"' 0
+trap 'exit 130' INT
+trap 'exit 143' TERM
+base64 -d > "$temporal/datos.tar.gz" <<'PBREMOTE_ARCHIVO_INTEGRADO'
+@DATOS@
+PBREMOTE_ARCHIVO_INTEGRADO
+comprobacion=$(sha256sum -- "$temporal/datos.tar.gz")
+comprobacion=${comprobacion%% *}
+[ "$comprobacion" = '@HUELLA@' ] || { printf '%s\n' 'El archivo no supera la comprobacion SHA-256.' >&2; exit 126; }
+if [ "$modo" = --verificar ]; then
+  gzip -t -- "$temporal/datos.tar.gz"
+  printf '%s\n' 'CORRECTO: archivo integrado verificado. Esta comprobacion no acredita una restauracion funcional.'
+  exit 0
+fi
+if [ "$modo" = --extraer ]; then
+  mkdir -m 700 -- "$2"
+  tar --extract --gzip --no-same-owner --file "$temporal/datos.tar.gz" --directory "$2"
+  printf '%s\n' "Contenido extraido en: $2"
+  exit 0
+fi
+tar --extract --gzip --no-same-owner --file "$temporal/datos.tar.gz" --directory "$temporal" -- datos_recuperacion
+chmod u+x -- "$temporal/datos_recuperacion/restaurar_sistema"
+opcion=
+if [ "$modo" = --restaurar-con-red-y-ssh ]; then opcion=--con-red-y-ssh; fi
+"$temporal/datos_recuperacion/restaurar_sistema" "$temporal/datos.tar.gz" "$temporal/datos_recuperacion" "$opcion"

@@ -1,0 +1,12 @@
+[Unit]
+Description=PureBasic Remote Studio - zona de trabajo
+[Socket]
+ListenStream=/run/pbremote-zona.sock
+SocketUser=pbbuild
+SocketGroup=pbbuild
+SocketMode=0600
+Accept=yes
+RemoveOnStop=yes
+MaxConnections=16
+[Install]
+WantedBy=sockets.target

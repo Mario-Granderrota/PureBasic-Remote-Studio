@@ -1,0 +1,24 @@
+[Unit]
+Description=PureBasic Remote Studio - lector de zona
+[Service]
+User=root
+Group=root
+ExecStart=/opt/pbremote/bin/zona_remota
+StandardInput=socket
+StandardOutput=socket
+StandardError=journal
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=read-only
+PrivateTmp=yes
+PrivateDevices=yes
+RestrictAddressFamilies=AF_UNIX
+CapabilityBoundingSet=CAP_DAC_READ_SEARCH
+AmbientCapabilities=CAP_DAC_READ_SEARCH
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+UMask=0077
+RuntimeMaxSec=30
+MemoryMax=96M
+TasksMax=8

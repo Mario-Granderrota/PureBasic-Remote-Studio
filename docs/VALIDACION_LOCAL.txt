@@ -1,0 +1,25 @@
+Compilado: gcc
+Compilado: gestor_remoto
+Compilado: puente_ssh
+Compilado: aislar_trabajo
+Compilado: zona_remota
+Compilado: grafico_servicio
+Compilado: grafico_agente
+Compilado: consola_agente
+Compilado: diagnostico
+Compilado: gestionar_sdk
+Compilado: instalar_base
+Compilado: verificar_captura
+Compilado: verificar_arranque
+Compilado: crear_recuperacion
+Distribucion Linux preparada en $REPOSITORIO/salida/linux
+CORRECTO: validacion de direcciones para authorized_keys.
+CORRECTO: nombres de versiones sin escape de directorio.
+CORRECTO: copia SDK con huellas y permisos; enlaces rechazados sin seguirlos.
+CORRECTO: 16 comprobaciones de fechas, UTF8, listado y ordenacion.
+Pruebas locales completadas. La instalacion real en Debian limpio se valida por separado.
+CORRECTO: ABI XImage x64, Xlib real y PNG 800x600 con colores exactos.
+Esta comprobacion no requiere un servidor X; la captura real se prueba al instalar.
+CORRECTO: exec real, retorno 125 de aplicacion y errores POSIX 2 y 13 diferenciados.
+Cliente completo y CLI compilados para Linux. No acredita compilacion o prueba visual Windows.
+Paquete .sh generado: integridad y extraccion comprobadas; arranque real del instalador y rechazo sin root.

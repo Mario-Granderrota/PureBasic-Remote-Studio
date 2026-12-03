@@ -1,0 +1,10 @@
+* text=auto
+*.pb text eol=lf
+*.pbi text eol=lf
+*.md text eol=lf
+*.txt text eol=lf
+*.pc text eol=lf
+*.service text eol=lf
+*.socket text eol=lf
+*.json text eol=lf
+nucleo2_sdk/datos/** -text -whitespace
