@@ -9,4 +9,11 @@
 7. Gestionar varias versiones del SDK con activacion y reversion verificadas.
 8. Incorporar mas distribuciones y arquitecturas solo despues de sus pruebas.
 
+## Distribución, recursos y ampliación
+
+- Publicar paquetes precompilados identificados como piloto/experimentales, con huellas y procedencia, para que quien solo necesite usar el cliente no tenga que reconstruirlo en un equipo de recursos limitados.
+- Medir consumo de memoria, CPU y tráfico en reposo, transferencia, compilación, consola y visor; documentar el equipo Windows, el VPS y la red empleados. Distinguir los límites configurados de los requisitos y el consumo reales.
+- Evaluar la convivencia con otros servicios del VPS y documentar el alcance de sus controles de aislamiento antes de afirmar mejoras de seguridad global.
+- Diseñar adaptadores para proyectos en otros lenguajes. Actualmente la alternativa C++ es una traducción de la herramienta y sigue compilando proyectos PureBasic.
+
 Mejoras posteriores del explorador: borrado de paquetes en la zona completa con proteccion frente a cambios, ordenacion global entre paginas y consulta de arboles muy grandes. Actualmente esa ventana sigue siendo de solo lectura.

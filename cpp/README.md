@@ -8,6 +8,14 @@ La version PureBasic permanece en las carpetas originales. Esta carpeta contiene
 
 La construccion y las pruebas automaticas de Linux y Windows han pasado. Esto no sustituye la validacion visual ni el despliegue real; consulta el [registro de validacion](docs/VALIDACION.md).
 
+## Uso previsto: Windows con recursos modestos y Linux remoto
+
+Esta alternativa mantiene el mismo escenario: trabajar con el IDE de PureBasic en Windows y utilizar un servidor Linux propio o un VPS contratado para compilar y probar para Linux, sin necesitar WSL en el equipo local. El cliente C++ acompaña al IDE y muestra los resultados; no ejecuta el IDE Linux dentro de Windows.
+
+El diseño busca descargar trabajo Linux del puesto Windows y utilizar servicios nativos acotados en el servidor. No hay mediciones publicadas que permitan prometer un consumo mínimo o menor latencia. SSH restringido, cuentas separadas y aislamiento son controles de protección; no una garantía de seguridad global del VPS.
+
+La herramienta está escrita en C++, pero los proyectos siguen siendo PureBasic. Incorporar otros lenguajes requiere adaptadores pendientes. Más detalles en el [propósito y escenario de uso](../docs/PROPOSITO.md).
+
 ## Tres nucleos
 
 | Nucleo | Fuentes principales | Funcion |

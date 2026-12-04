@@ -1,5 +1,11 @@
 # Arquitectura y contratos
 
+## Puesto Windows y servidor Linux
+
+El propósito es mantener el IDE y la interfaz en Windows y trasladar la compilación y las pruebas Linux al servidor. Este flujo no necesita WSL en el cliente. La compilación Windows continúa en su IDE local; Remote Studio no sustituye el IDE ni ejecuta su versión Linux dentro de Windows.
+
+La reutilización de un servidor existente y la reducción de carga local son objetivos del diseño, no garantías de consumo o seguridad global. Actualmente se admiten proyectos PureBasic; la implementación C++ no incorpora por sí misma otros compiladores de proyecto. Consulta el [propósito y sus límites](PROPOSITO.md).
+
 ## Flujo
 
 Remote Studio Windows envia una peticion JSON por stdin de OpenSSH. La clave autorizada obliga a ejecutar `puente_ssh`; este valida el comando fijo y la trama y la entrega al socket local. systemd arranca una instancia de `gestor_remoto` como pbbuild por peticion.

@@ -2,6 +2,12 @@
 
 Fuentes completos en `nucleo3_studio`. El constructor Windows esta en esa misma carpeta; se ejecuta con PureBasic 6.41 Windows x64. No se necesita un SDK Linux en el equipo Windows para usar la aplicacion, pero el VPS necesita el suyo para compilar programas Linux.
 
+## Forma de trabajo
+
+Mantén el IDE de PureBasic en Windows para editar y crear los ejecutables Windows. Utiliza Remote Studio para transferir el proyecto y solicitar la compilación y las pruebas Linux en el VPS. No hace falta WSL ni instalar el SDK Linux en Windows. Las adaptaciones de código y dependencias entre plataformas siguen correspondiendo al proyecto.
+
+La carga de compilación y ejecución Linux pasa al servidor; la interfaz, las transferencias y la visualización siguen usando recursos locales. El cliente es un complemento del IDE, y sus ventajas para equipos modestos deben distinguirse de un rendimiento mínimo todavía no medido. Consulta el [escenario de uso](PROPOSITO.md).
+
 ## Acciones independientes
 
 | Accion | Resultado |

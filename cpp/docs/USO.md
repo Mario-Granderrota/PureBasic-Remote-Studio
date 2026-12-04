@@ -2,6 +2,12 @@
 
 Esta documentacion explica el diseno y los comandos. No acredita que se haya validado el despliegue completo. Utilizar solo un VPS Debian 12 amd64 de ensayo, limpio y prescindible. La instalacion de trabajo anterior se conserva.
 
+## Escenario de trabajo
+
+Se utiliza el IDE de PureBasic en Windows y se delegan la compilación y las pruebas Linux en el servidor, sin necesitar WSL local. La compilación de programas Windows continúa en el IDE Windows. La interfaz y las transferencias consumen recursos locales; el SDK y los programas de prueba utilizan los del VPS.
+
+Se busca aprovechar un servidor propio o un VPS ya contratado, con controles de acceso y aislamiento, sin prometer un consumo mínimo o seguridad global. La implementación C++ no añade automáticamente proyectos de otros lenguajes. El [propósito general](../../docs/PROPOSITO.md) describe estas condiciones y los límites de reutilización de un servidor existente.
+
 ## Base
 
 Subir el instalador generado y una clave publica Ed25519. La IP es la del cliente tal como la ve el VPS, por ejemplo a traves de WireGuard:
