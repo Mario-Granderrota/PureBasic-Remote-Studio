@@ -42,7 +42,7 @@ El VPS de destino solo necesita los componentes de ejecucion correspondientes. N
 
 ## Construccion Windows
 
-Utilizar Visual Studio 2022 con desarrollo de escritorio C++, Windows SDK y CMake. En una consola con esas herramientas:
+Destino inicial: Windows 10/11 x64. Utilizar Visual Studio 2022 con desarrollo de escritorio C++, Windows SDK y CMake. En una consola con esas herramientas:
 
 ```text
 cmake -S cpp -B cpp/build/windows -A x64

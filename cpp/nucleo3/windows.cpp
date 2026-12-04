@@ -355,7 +355,8 @@ namespace {
         HWND edit=nullptr;
         PerfilConexion perfil;
         std::string proyecto,ruta,anterior;
-        bool editable=false,crlf=false;
+        bool editable=false,crlf=false,propietarioVentana=false;
+        std::uint64_t serial=0;
     } ;
     LRESULT CALLBACK procedimientoEditor(HWND h,UINT m,WPARAM w,LPARAM l){
         try{
@@ -378,15 +379,16 @@ namespace {
                     s+=entrada[i];
                 }
                 auto ruta=d->ruta,p=d->proyecto,anterior=d->anterior;
+                auto serial=d->serial;
                 Bytes b(s.begin(),s.end());
                 if(b.size()>maxArchivo){
                     error("Texto demasiado grande");
                     return 0;
                 }
-                asincrono("Guardando texto con comprobación de revisión…",[p,ruta,anterior,b,h](Cliente&c){
-                    c.subir(p,ruta,b,anterior);publicarUI([h,hash=huella(b)]{
+                asincrono("Guardando texto con comprobación de revisión…",[p,ruta,anterior,b,h,serial](Cliente&c){
+                    c.subir(p,ruta,b,anterior);publicarUI([h,hash=huella(b),serial]{
                         if(IsWindow(h)){
-                            auto doc=reinterpret_cast<Documento*>(GetWindowLongPtrW(h,GWLP_USERDATA));if(doc)doc->anterior=hash;
+                            auto doc=reinterpret_cast<Documento*>(GetWindowLongPtrW(h,GWLP_USERDATA));if(doc&&doc->serial==serial)doc->anterior=hash;
                         }
                         registrar("Archivo guardado y verificado.");
                     } );
@@ -395,7 +397,7 @@ namespace {
             }
             if(m==WM_NCDESTROY){
                 SetWindowLongPtrW(h,GWLP_USERDATA,0);
-                delete d;
+                if(d&&d->propietarioVentana)delete d;
             }
             return DefWindowProcW(h,m,w,l);
         } catch(const std::exception&ex){
@@ -407,6 +409,8 @@ namespace {
         bool esTexto=false;
         auto contenido=contenidoVisible(b,esTexto);
         auto d=new Documento;
+        static std::uint64_t contadorDocumento=0;
+        d->serial=++contadorDocumento;
         d->perfil=e.perfil;
         d->proyecto=p;
         d->ruta=r;
@@ -434,7 +438,12 @@ namespace {
             delete d;
             throw Error("No se pudo abrir editor");
         }
+        d->propietarioVentana=true;
         d->edit=CreateWindowExW(WS_EX_CLIENTEDGE,L"EDIT",ancho(contenido).c_str(),WS_CHILD|WS_VISIBLE|WS_VSCROLL|WS_HSCROLL|ES_MULTILINE|ES_AUTOVSCROLL|ES_AUTOHSCROLL|(d->editable?0:ES_READONLY),10,10,960,590,h,nullptr,c.hInstance,nullptr);
+        if(!d->edit){
+            DestroyWindow(h);
+            throw Error("No se pudo crear el control de texto");
+        }
         SendMessageW(d->edit,EM_SETLIMITTEXT,1024*1024,0);
         SendMessageW(d->edit,WM_SETFONT,reinterpret_cast<WPARAM>(GetStockObject(ANSI_FIXED_FONT)),TRUE);
         auto guardar=CreateWindowW(L"BUTTON",L"Guardar en el VPS",WS_CHILD|WS_VISIBLE,10,610,180,30,h,reinterpret_cast<HMENU>(1),c.hInstance,nullptr);
@@ -540,7 +549,7 @@ namespace {
             } ;
             GetClientRect(h,&r);
             int x=static_cast<short>(LOWORD(l)),y=static_cast<short>(HIWORD(l));
-            if(r.right&&r.bottom)enviarEvento(m==WM_LBUTTONDOWN?"izquierdo":"derecho","",std::clamp(x*800/r.right,0,799),std::clamp(y*600/r.bottom,0,599));
+            if(r.right&&r.bottom)enviarEvento(m==WM_LBUTTONDOWN?"izquierdo":"derecho","",std::clamp(x*800/int(r.right),0,799),std::clamp(y*600/int(r.bottom),0,599));
             SetFocus(h);
             return 0;
         }
@@ -983,7 +992,7 @@ namespace {
                 if(p.empty())throw Error("Selecciona proyecto.");
                 std::string nuevo;
                 if(borrarElemento){
-                    if(MessageBoxW(e.ventana,ancho("Eliminar definitivamente "+(proyectoCompleto?"el proyecto ":"")+f.nombre+" y su contenido. ¿Continuar?").c_str(),L"Confirmar eliminación",MB_YESNO|MB_ICONWARNING|MB_DEFBUTTON2)!=IDYES)break;
+                    if(MessageBoxW(e.ventana,ancho(std::string("Eliminar definitivamente ")+(proyectoCompleto?"el proyecto ":"")+f.nombre+" y su contenido. ¿Continuar?").c_str(),L"Confirmar eliminación",MB_YESNO|MB_ICONWARNING|MB_DEFBUTTON2)!=IDYES)break;
                 } else{
                     nuevo=preguntar(L"Nombre nuevo",ancho(f.nombre));
                     if(nuevo.empty())break;
