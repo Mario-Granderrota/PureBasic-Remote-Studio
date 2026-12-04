@@ -18,11 +18,17 @@ Todavia no se ha ejecutado:
 
 - Instalacion base completa en un Debian limpio, con cuentas y systemd reales.
 - Instalacion del SDK mediante el nuevo gestor y diagnostico grafico completo del nuevo arbol consolidado.
-- Prueba visual nativa Windows del cliente del repositorio.
+- Prueba visual nativa en Windows de la nueva revisión consolidada del cliente, incluidos los cambios de caracteres, fechas y presentación. El cliente PureBasic anterior sí se ha usado funcionalmente en Windows, como se detalla a continuación.
 - Restauracion completa del arbol consolidado en otro VPS.
 - Fallos reales de apt, interrupciones de proceso y recuperacion de una instalacion parcialmente aplicada.
 
-La instalacion anterior, ensamblada incrementalmente, si obtuvo captura X11 real y programa activo en el VPS del usuario con la correccion 0.9.2. Ese resultado se conserva como antecedente de los agentes, no como prueba de los nuevos instaladores.
+## Comprobaciones funcionales del sistema original
+
+El autor ha utilizado y comprobado la implementación original PureBasic con el cliente ejecutándose en Windows y el servidor en su VPS Linux Debian 12. Durante ese desarrollo incremental aportó resultados de conexión, transferencia de archivos, compilación PureBasic y ejecución de pruebas. La corrección del visor 0.9.2 confirmó un programa activo y una captura X11 real de 800 × 600 en el VPS; posteriormente el autor comunicó una prueba finalizada con retorno 0 desde el cliente Windows.
+
+Son comprobaciones funcionales reales aportadas por el autor en su entorno. No se afirma que cubran todas las funciones, combinaciones o versiones posteriores. La validación pendiente en Windows indicada arriba se refiere a la nueva revisión consolidada y a sus cambios de interfaz; no significa que el cliente PureBasic nunca se haya probado en Windows. El uso del sistema incremental tampoco acredita los nuevos instaladores ni la traducción C++.
+
+La procedencia del desarrollo y la separación de estas evidencias se documentan en [transparencia y alcance de las pruebas](TRANSPARENCIA.md).
 
 No se declara esta integracion una version estable. La siguiente validacion debe realizarse en un VPS limpio de prueba. La instalacion base rechaza el VPS de trabajo existente y no se ha modificado desde este desarrollo.
 

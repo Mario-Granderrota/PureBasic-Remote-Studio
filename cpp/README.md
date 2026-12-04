@@ -8,6 +8,10 @@ La version PureBasic permanece en las carpetas originales. Esta carpeta contiene
 
 La construccion y las pruebas automaticas de Linux y Windows han pasado. Esto no sustituye la validacion visual ni el despliegue real; consulta el [registro de validacion](docs/VALIDACION.md).
 
+## Procedencia y comprobaciones
+
+Esta traducción funcional se ha desarrollado con asistencia de IA a partir de PureBasic; no se afirma que sea una copia literal ni que todas sus funciones sean equivalentes. El autor sí ha utilizado y comprobado funcionalmente la implementación original PureBasic en Windows y en un VPS Linux. Esas comprobaciones no validan por sí solas esta alternativa C++. Su compilación y sus pruebas automáticas en Linux y Windows están registradas, mientras que el uso visual y el despliegue completo siguen pendientes. Consulta [transparencia y alcance de las pruebas](../docs/TRANSPARENCIA.md).
+
 ## Uso previsto: Windows con recursos modestos y Linux remoto
 
 Esta alternativa mantiene el mismo escenario: trabajar con el IDE de PureBasic en Windows y utilizar un servidor Linux propio o un VPS contratado para compilar y probar para Linux, sin necesitar WSL en el equipo local. El cliente C++ acompaña al IDE y muestra los resultados; no ejecuta el IDE Linux dentro de Windows.

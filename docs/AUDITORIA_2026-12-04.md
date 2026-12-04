@@ -4,7 +4,7 @@ Fecha de cierre: 4 de diciembre de 2026. Revision inicial examinada: `a0e9e3ddfd
 
 ## Dictamen
 
-La division en tres nucleos es logica y se puede mantener. El repositorio inicial contenia defectos de instalacion, reversion y documentacion que impedian considerarlo terminado. Esta revision los corrige y amplia la comprobacion automatica. Sigue siendo una version piloto: no acredita todavia una instalacion y restauracion completas en maquinas limpias ni una validacion visual nativa de Windows.
+La division en tres nucleos es logica y se puede mantener. El repositorio inicial contenia defectos de instalacion, reversion y documentacion que impedian considerarlo terminado. Esta revision los corrige y amplia la comprobacion automatica. Sigue siendo una version piloto: no acredita todavia una instalacion y restauracion completas en maquinas limpias ni una validacion visual nativa en Windows de la nueva revision consolidada del cliente. El cliente original PureBasic sí se ha utilizado y comprobado funcionalmente en Windows conectado al VPS Linux del autor; ese antecedente se distingue de las comprobaciones de esta revisión.
 
 El usuario no necesita repetir pruebas manuales para obtener este dictamen. Las comprobaciones aqui descritas se han realizado durante la revision. La validacion de despliegue pendiente puede hacerse posteriormente en maquinas desechables; no exige modificar el VPS de trabajo.
 
@@ -62,7 +62,7 @@ Registro resumido reproducible: [VALIDACION_AUDITORIA.txt](VALIDACION_AUDITORIA.
 
 1. Instalacion limpia real con apt, cuentas, autenticacion SSH, systemd y namespaces. La politica SSH existente puede impedir la cuenta aunque `sshd -t` acepte la configuracion; el diagnostico local no acredita autenticacion desde Windows.
 2. Instalacion real del SDK con el nuevo gestor y captura del nuevo arbol consolidado. La prueba X11 que funciono en el VPS con 0.9.2 es un antecedente valido de los agentes, no una prueba del instalador nuevo.
-3. Cliente Windows nativo: ventana, escalado, caracteres y fecha local requieren ejecucion en Windows. El modelo tiene pruebas, pero eso no certifica el aspecto visual del .exe.
+3. Nueva revisión consolidada del cliente Windows: ventana, escalado y cambios de caracteres y fecha local requieren comprobación visual en Windows. El modelo tiene pruebas, pero eso no certifica el aspecto visual de esta revisión del .exe. El cliente PureBasic original sí tiene comprobaciones funcionales del autor en Windows contra Linux.
 4. Recuperacion completa en otro VPS, incluidos permisos, cuentas y arranque. Su integridad SHA-256 acredita contenido, no restauracion funcional. Si falla tras crear cuentas o extraer parcialmente, no hay una reversion transaccional completa.
 5. Fallos reales de apt/systemd, disco lleno, SIGKILL y corte electrico. La reversion de errores controlados se ha mejorado, pero no es un diario persistente de instalacion ni elimina paquetes Debian ya instalados.
 6. ASM, entrada interactiva y todas las combinaciones de compilacion y recursos no quedan acreditadas por las pruebas de consola, .so y PNG aqui realizadas. La salida .sh integra el ELF; no integra automaticamente bibliotecas del sistema ni recursos externos.
@@ -70,3 +70,7 @@ Registro resumido reproducible: [VALIDACION_AUDITORIA.txt](VALIDACION_AUDITORIA.
 8. Borrado desde la ventana de zona completa y ordenacion global entre paginas. La vista completa sigue siendo de lectura y descarga; las operaciones de modificacion pertenecen a los proyectos.
 
 No se ha modificado el VPS de trabajo. Se puede conservar el repositorio publico como piloto documentado; no debe anunciarse como instalador universal o recuperacion plenamente validada mientras permanezcan estos limites.
+
+## Procedencia y alcance de la revisión
+
+El desarrollo, la traducción y esta revisión han contado con asistencia de IA. Las comprobaciones automáticas y el análisis del código descritos aquí no constituyen una revisión humana independiente completa ni una certificación de seguridad. Las comprobaciones funcionales del autor con PureBasic en Windows y Linux son evidencia de uso real del sistema incremental; no se extienden automáticamente al instalador consolidado ni a C++. Véase [transparencia y alcance de las pruebas](TRANSPARENCIA.md).

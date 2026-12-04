@@ -56,3 +56,9 @@ La carpeta de comparacion debe ser nueva. Sus copias de los fuentes se adaptan e
 - Compatibilidad completa con otras versiones, distribuciones, arquitecturas o clientes.
 
 El VPS de trabajo del usuario no se ha modificado. Una etiqueta de traduccion experimental refleja estos limites; no sustituye las pruebas que faltan.
+
+## Procedencia y relación con PureBasic
+
+La traducción, su revisión y la preparación de pruebas han contado con asistencia de IA. No se declara una revisión humana independiente completa. Las pruebas automáticas pueden compartir supuestos con la implementación y no sustituyen esa revisión ni el despliegue real.
+
+El autor ha utilizado y comprobado funcionalmente el sistema original PureBasic con el cliente en Windows y el servidor en Linux, incluida una prueba gráfica del sistema incremental. Este antecedente no acredita el funcionamiento completo de C++ ni los instaladores nuevos. Las evidencias de cada implementación se separan en [transparencia y alcance de las pruebas](../../docs/TRANSPARENCIA.md).

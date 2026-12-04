@@ -6,7 +6,7 @@ Remote Studio acompaña al IDE de PureBasic en Windows y permite trasladar la co
 
 Proyecto independiente, con implementación original en PureBasic y una alternativa experimental en C++17, bajo licencia MIT para el código propio. Primera plataforma de servidor: Debian 12 amd64. El cliente original se construye con PureBasic 6.41 para Windows x64; la alternativa C++ tiene como destino inicial Windows 10/11 x64.
 
-**Estado: 0.10.1-piloto, integracion revisada.** Los programas compilan y hay pruebas locales. La nueva instalacion completa en un VPS limpio todavia debe validarse. El sistema anterior se probo de forma incremental en un VPS real; eso no sustituye la prueba de este instalador nuevo. No se debe ejecutar sobre aquella instalacion existente: la base rechaza sobrescribirla.
+**Estado: 0.10.1-piloto, integracion revisada.** Los programas compilan y hay pruebas locales. La nueva instalacion completa en un VPS limpio todavia debe validarse. La implementación original PureBasic sí se ha utilizado y comprobado funcionalmente con el cliente en Windows y el servidor en un VPS Linux real, instalado de forma incremental. Ese uso no sustituye la validación del nuevo instalador consolidado. No se debe ejecutar sobre aquella instalacion existente: la base rechaza sobrescribirla.
 
 ## Para qué sirve
 
@@ -63,7 +63,9 @@ El SDK se guarda en `/opt/pbremote/sdk/VERSION`; `/opt/purebasic` apunta a la ve
 
 La instalacion conserva la red, WireGuard, el firewall y la configuracion general de SSH. Se requiere conectividad SSH existente. Si se usa VPN, debe configurarse antes y debe indicarse la IP del cliente que el VPS ve por ella.
 
-## Desarrollo y validacion
+## Desarrollo, asistencia de IA y validación
+
+El proyecto se ha desarrollado con asistencia de IA en código, traducción a C++, documentación y pruebas. El autor ha realizado comprobaciones funcionales de la implementación original PureBasic tanto en Windows como en Linux. Se distinguen esas comprobaciones de uso, las pruebas automáticas y las validaciones pendientes de cada versión en [transparencia y alcance de las pruebas](docs/TRANSPARENCIA.md). No se declara una revisión humana independiente completa ni una certificación de seguridad.
 
 Consulta la [auditoria y sus correcciones](docs/AUDITORIA_2026-12-04.md), [arquitectura](docs/ARQUITECTURA.md), [validacion](docs/VALIDACION.md) y [trabajo pendiente](docs/PENDIENTES.md). Los comandos sin `--aplicar` de los instaladores muestran el plan. El diagnostico completo solo confirma si consigue compilar, abrir un programa y verificar su captura en el VPS real.
 
