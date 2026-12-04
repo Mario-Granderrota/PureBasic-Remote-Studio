@@ -1,0 +1,38 @@
+name: C++ experimental
+on:
+  push:
+    paths:
+      - 'cpp/**'
+      - '.github/workflows/cpp.yml'
+  pull_request:
+    paths:
+      - 'cpp/**'
+      - '.github/workflows/cpp.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  linux:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dependencias de construccion y verificadores sin servidor X
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends g++ cmake libssl-dev zlib1g-dev libx11-6 libxtst6
+      - name: Configurar
+        run: cmake -S cpp -B cpp/build/cmake -DCMAKE_BUILD_TYPE=Release
+      - name: Compilar
+        run: cmake --build cpp/build/cmake --parallel 2
+      - name: Pruebas locales, sin instalar el servidor
+        run: ctest --test-dir cpp/build/cmake --output-on-failure
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configurar Windows x64
+        run: cmake -S cpp -B cpp/build/cmake -A x64
+      - name: Compilar cliente, CLI y pruebas comunes
+        run: cmake --build cpp/build/cmake --config Release --parallel 2
+      - name: Pruebas comunes, sin acceso a ningun VPS
+        run: ctest --test-dir cpp/build/cmake -C Release --output-on-failure

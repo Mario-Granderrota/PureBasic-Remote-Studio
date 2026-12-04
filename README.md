@@ -46,3 +46,7 @@ La instalacion conserva la red, WireGuard, el firewall y la configuracion genera
 Consulta la [auditoria y sus correcciones](docs/AUDITORIA_2026-12-04.md), [arquitectura](docs/ARQUITECTURA.md), [validacion](docs/VALIDACION.md) y [trabajo pendiente](docs/PENDIENTES.md). Los comandos sin `--aplicar` de los instaladores muestran el plan. El diagnostico completo solo confirma si consigue compilar, abrir un programa y verificar su captura en el VPS real.
 
 Los fuentes se guardan en UTF-8 con BOM, que necesita PureBasic para interpretar sus caracteres. Los binarios generados, el SDK oficial, perfiles reales, claves y recuperaciones privadas se excluyen del repositorio. Los avisos de terceros se conservan en [TERCEROS.md](TERCEROS.md).
+
+## Implementacion alternativa C++
+
+La [carpeta cpp](cpp/README.md) contiene una traduccion funcional experimental derivada de la version PureBasic, con los tres nucleos y pruebas propias. Se publica para estudio y colaboracion; no se ha validado una instalacion o recuperacion completa en VPS limpio ni su uso visual en Windows. Las pruebas ejecutadas y las diferencias estan documentadas en [su validacion](cpp/docs/VALIDACION.md). La implementacion PureBasic permanece en sus carpetas originales.
