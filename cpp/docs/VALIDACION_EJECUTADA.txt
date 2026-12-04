@@ -1,0 +1,47 @@
+TRADUCCION C++ EXPERIMENTAL - VALIDACION EJECUTADA
+Fecha: 4 de diciembre de 2026
+Referencia PureBasic: 4df5374b013ca360c704f79bf8ae2c86b8c56ff7
+
+make: TMPDIR value /tmp: No such file or directory
+make: using default temporary directory '/tmp'
+g++ -D_GNU_SOURCE -O2 -std=c++17 -Wall -Wextra -Wpedantic -pthread nucleo1/principal.cpp -lcrypto -lz -ldl -pthread -o build/remoto_core
+g++ -D_GNU_SOURCE -O2 -std=c++17 -Wall -Wextra -Wpedantic -pthread nucleo3/cli.cpp -lcrypto -lz -ldl -pthread -o build/pbremote-cli
+g++ -D_GNU_SOURCE -O2 -std=c++17 -Wall -Wextra -Wpedantic -pthread pruebas/pruebas.cpp -lcrypto -lz -ldl -pthread -o build/pruebas
+g++ -D_GNU_SOURCE -O2 -std=c++17 -Wall -Wextra -Wpedantic -pthread pruebas/comunes.cpp -lcrypto -lz -ldl -pthread -o build/pruebas_comunes
+./build/pruebas
+CORRECTO: 120 comprobaciones C++ locales; sin instalacion administrativa ni validacion de VPS/Windows.
+./build/pruebas_comunes
+CORRECTO: protocolo, SHA-256, Base64, UTF-8, rutas y construccion de salida. No acredita GUI ni VPS.
+./build/remoto_core verificar_arranque
+CORRECTO: exec real, retorno 125 y errores POSIX 2 y 13 diferenciados.
+./build/remoto_core verificar_captura
+CORRECTO: ABI XImage LP64, Xlib real y PNG 800x600. No requiere servidor X; no acredita una captura de programa real.
+
+SANITIZADORES
+CORRECTO: 120 comprobaciones C++ locales; sin instalacion administrativa ni validacion de VPS/Windows.
+LeakSanitizer desactivado: no es compatible con ptrace en este entorno.
+
+COMPARACION NATIVA C++ CONTRA PUREBASIC
+CORRECTO: 42 intercambios PureBasic/C++ comparados; sin SSH ni bwrap. Fixtures conservados en <repositorio>/cpp/build/comparacion-nativa
+
+EMPAQUETADO
+Distribucion y .sh generados correctamente.
+Cabecera shell: retorno 0.
+Arranque del instalador sin root: rechazo esperado, retorno 1.
+sha256sum -c ARCHIVOS.sha256 tras extraer: retorno 0.
+Paquete corrupto: rechazo SHA-256 esperado, retorno 1.
+Distribucion con archivo adicional: rechazo esperado, retorno 1; salida no publicada.
+
+GITHUB ACTIONS
+Ejecucion: https://github.com/Mario-Granderrota/PureBasic-Remote-Studio/actions/runs/47303726256
+Commit de codigo: 0bdf4884d0c0909200548d0f504c3fb582096a4e
+Ubuntu 22.04: compilacion CMake y cuatro grupos CTest, success.
+Windows Server 2022 x64: RemoteStudio.exe, CLI, pruebas comunes y CTest, success.
+
+LIMITES
+No se ha instalado o restaurado administrativamente el servidor C++ en VPS limpio.
+No se ha usado visualmente la GUI Windows ni conectado desde ella al despliegue C++.
+No se ha ejecutado un programa PureBasic grafico dentro de bwrap con este despliegue.
+No se ha probado la consola interactiva contra ese despliegue.
+No se acredita equivalencia completa ni mejora de latencia frente a PureBasic.
+El VPS de trabajo del usuario no se ha modificado.

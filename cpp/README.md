@@ -6,6 +6,8 @@ Origen de la traduccion: [PureBasic, revision 4df5374](https://github.com/Mario-
 
 La version PureBasic permanece en las carpetas originales. Esta carpeta contiene la implementacion alternativa. El SDK comercial de PureBasic no forma parte del repositorio y sigue siendo necesario para compilar programas `.pb` en el VPS; no es necesario para construir la herramienta C++.
 
+La construccion y las pruebas automaticas de Linux y Windows han pasado. Esto no sustituye la validacion visual ni el despliegue real; consulta el [registro de validacion](docs/VALIDACION.md).
+
 ## Tres nucleos
 
 | Nucleo | Fuentes principales | Funcion |

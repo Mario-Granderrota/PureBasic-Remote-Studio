@@ -14,7 +14,36 @@ Fecha: 4 de diciembre de 2026. Fuente PureBasic: `4df5374b013ca360c704f79bf8ae2c
 - Cuarenta y dos intercambios comparados con el gestor PureBasic compilado desde la referencia: proyectos, carpetas, subida y descarga binaria/UTF-8, orden, manifiestos, revisiones, renombrado, borrado y rechazos. Se utilizan rutas temporales; no SSH ni bwrap. No se comparan literalmente los mensajes de error.
 - Comprobacion XImage/Xlib y PNG desde memoria, sin servidor X.
 
-Los resultados adicionales de construccion, arranque, empaquetado, sanitizadores y CI se registraran aqui cuando terminen. El flujo automatico `.github/workflows/cpp.yml` compila Linux y Windows y ejecuta pruebas locales, sin instalar nada en un VPS.
+## Comprobaciones adicionales terminadas
+
+- `make test`: correcto; incluye las 120 comprobaciones, pruebas comunes y verificadores de arranque y Xlib/PNG.
+- Arranque real: se distinguen `exec` correcto, retorno 125 de una aplicacion, archivo inexistente (POSIX 2) y permiso de ejecucion ausente (POSIX 13).
+- AddressSanitizer y UndefinedBehaviorSanitizer: las 120 comprobaciones terminan correctamente. Se desactiva solamente LeakSanitizer porque el entorno local esta instrumentado con ptrace y ese detector no puede ejecutarse; no se acredita ausencia de fugas.
+- Distribucion Linux y unico instalador `.sh` generados realmente. Se valida la cabecera shell, la integridad del archivo integrado y el manifiesto completo tras extraer. El instalador arranca y rechaza correctamente ejecutarse sin root; no se aplica una instalacion administrativa.
+- Un archivo integrado corrupto se rechaza por SHA-256 antes de extraer. Una distribucion con un archivo adicional se rechaza antes de publicar una salida.
+- Comparador escrito en C++ construido y ejecutado: reproduce los 42 intercambios contra el gestor PureBasic compilado. No depende de Python.
+
+## Compilacion y pruebas automaticas en GitHub
+
+[CI verificada: ejecucion 47303726256](https://github.com/Mario-Granderrota/PureBasic-Remote-Studio/actions/runs/47303726256), codigo `0bdf4884d0c0909200548d0f504c3fb582096a4e`:
+
+| Entorno | Resultado | Alcance |
+| --- | --- | --- |
+| Ubuntu 22.04 | Correcto | Construccion CMake, servidor/CLI y cuatro grupos CTest |
+| Windows Server 2022 x64, MSVC 19.44 | Correcto | Compilacion y enlace de `RemoteStudio.exe`, CLI y pruebas comunes; CTest correcto |
+
+La primera compilacion automatica detecto errores de tipos y de seleccion del Windows SDK, que se corrigieron antes de esta ejecucion correcta. Compilar la GUI y ejecutar pruebas comunes no equivale a usar visualmente el programa.
+
+El flujo `.github/workflows/cpp.yml` queda disponible para cambios posteriores y no instala nada en un VPS. Registro resumido: [VALIDACION_EJECUTADA.txt](VALIDACION_EJECUTADA.txt).
+
+Para reproducir la comparacion opcional, con un SDK oficial PureBasic ya disponible y desde `cpp/`:
+
+```sh
+make build/comparar_purebasic build/pruebas
+./build/comparar_purebasic .. /opt/purebasic "$PWD/build/pruebas" "$PWD/build/comparacion-nueva"
+```
+
+La carpeta de comparacion debe ser nueva. Sus copias de los fuentes se adaptan exclusivamente a rutas temporales; no se modifica la instalacion del VPS.
 
 ## No acreditado
 
